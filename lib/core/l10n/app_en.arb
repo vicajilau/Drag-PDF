@@ -23,5 +23,11 @@
   "select_file_type_title_dialog": "What type of file do you want to load?",
   "images_button": "Images",
   "save_file_tooltip": "Save file",
-  "success_save_file": "File saved successfully!"
+  "success_save_file": "File saved successfully!",
+  "unsupported_files_message": "Unsupported files were skipped: ({names}). Only PDF, PNG, JPG and HEIC can be added.",
+  "@unsupported_files_message": {
+    "placeholders": {
+      "names": { "type": "String" }
+    }
+  }
 }

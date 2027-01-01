@@ -103,7 +103,7 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
                         setState(() {
                           _isDragging = false;
                         });
-                        _viewModel.addFilesDragAndDrop(details.files);
+                        _addDroppedFiles(details.files);
                       },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
@@ -258,7 +258,7 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     setState(() {
       _pickingFiles = true;
     });
-    await _viewModel.pickImages();
+    _showSkippedFiles(await _viewModel.pickImages());
     setState(() {
       _pickingFiles = false;
     });
@@ -269,7 +269,7 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
       _pickingFiles = true;
     });
     final result = await FilePicker.pickFiles(type: FileType.any);
-    _viewModel.prepareFiles(result);
+    _showSkippedFiles(await _viewModel.prepareFiles(result));
     setState(() {
       _pickingFiles = false;
     });
@@ -278,8 +278,20 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
   Future<void> _scanDocument() async {
     final paths = await scanDocument.scanDocumentCamera();
     if (paths != null) {
-      _viewModel.addFiles(paths);
+      _showSkippedFiles(await _viewModel.addFiles(paths));
     }
+  }
+
+  Future<void> _addDroppedFiles(List<DropItem> files) async {
+    _showSkippedFiles(await _viewModel.addFilesDragAndDrop(files));
+  }
+
+  void _showSkippedFiles(List<String> paths) {
+    if (paths.isEmpty || !mounted) return;
+    final names = paths.map(p.basename).join(', ');
+    _showSnackbarSafely(
+      AppLocalizations.of(context).unsupported_files_message(names),
+    );
   }
 
   Future<void> _saveOutputFile(int index) async {

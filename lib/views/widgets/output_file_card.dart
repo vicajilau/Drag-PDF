@@ -1,10 +1,8 @@
+import 'package:cross_file/cross_file.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
-import 'package:file_magic_number/file_magic_number.dart';
 import 'package:drag_pdf/core/l10n/app_localizations.dart';
-import 'package:drag_pdf/core/extensions/uint8list_extension.dart';
-
-import 'dart:typed_data';
+import 'package:drag_pdf/core/extensions/file_size_extension.dart';
 
 class OutputFileCard extends StatefulWidget {
   final int index;
@@ -27,21 +25,19 @@ class OutputFileCard extends StatefulWidget {
 }
 
 class _OutputFileCardState extends State<OutputFileCard> {
-  late Future<Uint8List?> _fileBytesFuture;
+  late Future<int> _fileSizeFuture;
 
   @override
   void initState() {
     super.initState();
-    _fileBytesFuture = FileMagicNumber.getBytesFromPathOrBlob(widget.filePath);
+    _fileSizeFuture = XFile(widget.filePath).length();
   }
 
   @override
   void didUpdateWidget(OutputFileCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.filePath != widget.filePath) {
-      _fileBytesFuture = FileMagicNumber.getBytesFromPathOrBlob(
-        widget.filePath,
-      );
+      _fileSizeFuture = XFile(widget.filePath).length();
     }
   }
 
@@ -97,8 +93,8 @@ class _OutputFileCardState extends State<OutputFileCard> {
               ),
               overflow: TextOverflow.ellipsis,
             ),
-            subtitle: FutureBuilder<Uint8List?>(
-              future: _fileBytesFuture,
+            subtitle: FutureBuilder<int>(
+              future: _fileSizeFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Text(
@@ -113,7 +109,7 @@ class _OutputFileCardState extends State<OutputFileCard> {
                   );
                 } else {
                   return Text(
-                    snapshot.data?.size() ??
+                    snapshot.data?.asFileSize() ??
                         AppLocalizations.of(context).unknown_size_message,
                     style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12),
                   );

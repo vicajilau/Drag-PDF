@@ -1,4 +1,4 @@
-name: Flutter CD
+name: Release Android
 on:
   push:
     tags:

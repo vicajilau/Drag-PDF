@@ -1,5 +1,5 @@
 /*
-Copyright 2022-2025 Victor Carreras
+Copyright 2022-2027 Victor Carreras
 
 This file is part of Drag-PDF.
 
@@ -19,19 +19,19 @@ You should have received a copy of the GNU Lesser General
 Public License along with Drag-PDF. If not, see
 <https://www.gnu.org/licenses/>.
 */
-import 'dart:typed_data';
+import 'dart:io';
 
-extension Uint8ListExtension on Uint8List {
-  String size() {
-    final size = lengthInBytes;
+import 'package:path/path.dart' as p;
 
-    if (size >= 1e9) {
-      return "${(size / 1e9).toStringAsFixed(2)} GB";
-    } else if (size >= 1e6) {
-      return "${(size / 1e6).toStringAsFixed(2)} MB";
-    } else if (size >= 1e3) {
-      return "${(size / 1e3).toStringAsFixed(2)} KB";
-    }
-    return "$size B";
+/// Returns a path inside [directory] that is not taken yet, adding a number to
+/// [name] if needed: `name.pdf`, `name (1).pdf`, `name (2).pdf`...
+String availablePath(String directory, String name, [String extension = '']) {
+  var path = p.join(directory, '$name$extension');
+  for (var i = 1; _exists(path); i++) {
+    path = p.join(directory, '$name ($i)$extension');
   }
+  return path;
 }
+
+bool _exists(String path) =>
+    FileSystemEntity.typeSync(path) != FileSystemEntityType.notFound;

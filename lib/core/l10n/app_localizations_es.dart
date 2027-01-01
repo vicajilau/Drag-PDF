@@ -94,4 +94,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get success_save_file => '¡Fichero guardado con éxito!';
+
+  @override
+  String unsupported_files_message(String names) {
+    return 'Se han omitido ficheros no compatibles: ($names). Solo se pueden añadir PDF, PNG, JPG y HEIC.';
+  }
 }
