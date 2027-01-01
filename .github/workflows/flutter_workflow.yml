@@ -79,6 +79,32 @@ jobs:
       - name: 🧪 Run Tests
         run: flutter test
 
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📚 Git Checkout
+        uses: actions/checkout@v7
+
+      - name: ☕ Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: 📥 Get Dependencies
+        run: flutter pub get
+
+      - name: 🤖 Build APK
+        run: flutter build apk --debug
+
   deploy-web:
     name: Deploy Flutter Web to GitHub Pages
     needs: build-and-test
