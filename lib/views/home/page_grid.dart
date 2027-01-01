@@ -19,7 +19,7 @@ You should have received a copy of the GNU Lesser General
 Public License along with Drag-PDF. If not, see
 <https://www.gnu.org/licenses/>.
 */
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:platform_detail/platform_detail.dart';
@@ -30,7 +30,7 @@ import '../../models/selected_file.dart';
 import 'page_thumbnail.dart';
 
 /// The files that will make the PDF, in order. They can be dragged around.
-class PageGrid extends StatelessWidget {
+class PageGrid extends StatefulWidget {
   final List<SelectedFile> files;
   final void Function(int oldIndex, int newIndex) onReorder;
   final void Function(int index) onRemove;
@@ -47,7 +47,102 @@ class PageGrid extends StatelessWidget {
   });
 
   @override
+  State<PageGrid> createState() => _PageGridState();
+}
+
+class _PageGridState extends State<PageGrid> {
+  /// How close to an edge, in pixels, a dragged page starts to scroll the grid.
+  static const _scrollMargin = 80.0;
+
+  // The drag is followed here, and not by the dragged tile, as the tile is
+  // disposed once the grid has scrolled far enough.
+  int? _pointer;
+  int? _draggedId;
+  Offset? _position;
+  EdgeDraggingAutoScroller? _scroller;
+
+  List<SelectedFile> get files => widget.files;
+
+  void _startDrag(BuildContext context, int id) {
+    _draggedId = id;
+    _scroller = EdgeDraggingAutoScroller(
+      Scrollable.of(context),
+      // Each step only reaches the finger, so the next one has to be asked for.
+      onScrollViewScrolled: _scrollIfNeeded,
+      velocityScalar: 20,
+    );
+  }
+
+  void _follow(PointerMoveEvent event) {
+    if (event.pointer != _pointer) return;
+    _position = event.position;
+    _scrollIfNeeded();
+  }
+
+  void _scrollIfNeeded() {
+    final position = _position;
+    if (position == null) return;
+    _scroller?.startAutoScrollIfNecessary(
+      Rect.fromCircle(center: position, radius: _scrollMargin),
+    );
+  }
+
+  /// Moves the dragged page to the place it has been released on.
+  ///
+  /// The place is looked up now because a [DragTarget] only notices what is
+  /// under the finger when it moves, not when the grid scrolls below it.
+  void _endDrag(PointerEvent event) {
+    if (event.pointer != _pointer) return;
+    final id = _draggedId;
+    _stopDrag();
+    if (id == null || event is! PointerUpEvent) return;
+
+    final result = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(
+      result,
+      event.position,
+      View.of(context).viewId,
+    );
+    for (final entry in result.path) {
+      final target = entry.target;
+      if (target is! RenderMetaData) continue;
+      final slot = target.metaData;
+      if (slot is! _Slot) continue;
+      final from = files.indexWhere((file) => file.id == id);
+      final to = files.indexWhere((file) => file.id == slot.id);
+      if (from != -1 && to != -1 && from != to) widget.onReorder(from, to);
+      return;
+    }
+  }
+
+  void _stopDrag() {
+    _scroller?.stopAutoScroll();
+    _scroller = null;
+    _draggedId = null;
+    _pointer = null;
+    _position = null;
+  }
+
+  @override
+  void dispose() {
+    _stopDrag();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (event) {
+        if (_draggedId == null) _pointer = event.pointer;
+      },
+      onPointerMove: _follow,
+      onPointerUp: _endDrag,
+      onPointerCancel: _endDrag,
+      child: _grid(context),
+    );
+  }
+
+  Widget _grid(BuildContext context) {
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -58,7 +153,7 @@ class PageGrid extends StatelessWidget {
       ),
       itemCount: files.length + 1,
       itemBuilder: (context, index) => index == files.length
-          ? _AddTile(onPressed: onAdd)
+          ? _AddTile(onPressed: widget.onAdd)
           : _tile(context, index),
     );
   }
@@ -68,18 +163,14 @@ class PageGrid extends StatelessWidget {
     final tile = _PageTile(
       number: index + 1,
       path: file.path,
-      onOpen: () => onOpen(index),
-      onRemove: () => onRemove(index),
+      onOpen: () => widget.onOpen(index),
+      onRemove: () => widget.onRemove(index),
     );
     final l10n = AppLocalizations.of(context);
 
     return DragTarget<int>(
       key: ValueKey(file.id),
       onWillAcceptWithDetails: (details) => details.data != file.id,
-      onAcceptWithDetails: (details) {
-        final from = files.indexWhere((other) => other.id == details.data);
-        if (from != -1) onReorder(from, index);
-      },
       builder: (context, candidates, _) {
         final child = AnimatedScale(
           scale: candidates.isEmpty ? 1 : 0.92,
@@ -92,33 +183,50 @@ class PageGrid extends StatelessWidget {
         );
         final placeholder = Opacity(opacity: 0.35, child: tile);
 
-        return Semantics(
+        void started() => _startDrag(context, file.id);
+
+        final semantics = Semantics(
           customSemanticsActions: {
             if (index > 0)
               CustomSemanticsAction(label: l10n.move_earlier): () =>
-                  onReorder(index, index - 1),
+                  widget.onReorder(index, index - 1),
             if (index < files.length - 1)
               CustomSemanticsAction(label: l10n.move_later): () =>
-                  onReorder(index, index + 1),
+                  widget.onReorder(index, index + 1),
           },
           // A long press on touch screens leaves the swipe to scroll.
           child: PlatformDetail.isMobile
               ? LongPressDraggable<int>(
                   data: file.id,
+                  onDragStarted: started,
                   feedback: feedback,
                   childWhenDragging: placeholder,
                   child: child,
                 )
               : Draggable<int>(
                   data: file.id,
+                  onDragStarted: started,
                   feedback: feedback,
                   childWhenDragging: placeholder,
                   child: child,
                 ),
         );
+
+        return MetaData(
+          metaData: _Slot(file.id),
+          behavior: HitTestBehavior.opaque,
+          child: semantics,
+        );
       },
     );
   }
+}
+
+/// Marks the place of the file with [id], to find it under the finger.
+class _Slot {
+  final int id;
+
+  const _Slot(this.id);
 }
 
 class _PageTile extends StatelessWidget {

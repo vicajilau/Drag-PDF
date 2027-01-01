@@ -83,4 +83,33 @@ void main() {
 
     expect(viewModel.selectedFiles, ['b.pdf', 'a.pdf']);
   });
+
+  testWidgets('a page can be dragged further than what is visible', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await viewModel.addFiles([for (var i = 0; i < 30; i++) '$i.pdf']);
+    await pumpGrid(tester);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(PageThumbnail).first),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    // Held close to the bottom edge, without moving.
+    await gesture.moveTo(const Offset(100, 590));
+    for (var i = 0; i < 600; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('29.pdf'), findsOneWidget);
+
+    await gesture.moveTo(tester.getCenter(find.text('29.pdf')));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(viewModel.selectedFiles.last, '0.pdf');
+    expect(tester.takeException(), isNull);
+  });
 }
