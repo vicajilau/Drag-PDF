@@ -11,6 +11,23 @@ updates:
       interval: "weekly"
       time: "09:00"
       timezone: Europe/Madrid
+    groups:
+      pub-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "weekly"
+      time: "09:00"
+      timezone: Europe/Madrid
+    groups:
+      gradle-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -18,4 +35,8 @@ updates:
       interval: "weekly"
       time: "09:00"
       timezone: Europe/Madrid
-
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
