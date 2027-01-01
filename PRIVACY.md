@@ -1,13 +1,25 @@
 # Privacy Policy
 
-**Drag PDF** is an open-source, non-profit project. We are committed to protecting your privacy and ensuring the security of your data.
+_Last updated: January 2027_
 
-## Data Collection
+**Drag PDF** is an open-source, non-profit project.
 
-The only data we collect is provided by Crashlytics, which helps us detect and fix crashes anonymously. No personal data is collected or stored.
+## What we collect
 
-## Local Processing
+Nothing. The app has no accounts, analytics, advertising or crash reporting, and we do not receive your files or any data about you.
 
-All document creation processes are performed locally within the application. This means your data never leaves your device, ensuring maximum privacy and security.
+## Your files
 
-Thank you for using Drag PDF!
+Your documents and images are processed on your device and are not uploaded anywhere. The files the app creates stay on your device until you delete them or save them somewhere else.
+
+## Third-party components
+
+- **Document scanner on Android.** It is provided by Google Play services (ML Kit). Scanning happens on your device and your images are not sent to Google, but Google collects diagnostic and usage metrics, such as device model, app version and performance data. See [Google's ML Kit terms](https://developers.google.com/ml-kit/terms).
+- **Document scanner on iOS.** It is the scanner built into iOS and works on your device.
+- **Web version.** Your files are processed in your browser. To do so, the page downloads open-source libraries from public content delivery networks (cdnjs and unpkg), which receive the usual request data, such as your IP address. The website is hosted on GitHub Pages, which logs visitor IP addresses as described in the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+The stores you download the app from may collect their own data, under their own privacy policies.
+
+## Contact
+
+Questions about this policy can be raised in the [issue tracker](https://github.com/vicajilau/Drag-PDF/issues).
