@@ -20,7 +20,7 @@ Public License along with Drag-PDF. If not, see
 <https://www.gnu.org/licenses/>.
 */
 import 'package:file_magic_number/file_magic_number.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 class FileTypeIcon extends StatefulWidget {

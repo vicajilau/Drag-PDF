@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:drag_pdf/core/l10n/app_localizations.dart';
 
 class MobileEmptyState extends StatelessWidget {
@@ -32,20 +32,18 @@ class MobileEmptyState extends StatelessWidget {
               color: isDark ? const Color(0xFF111827) : Colors.white,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color:
-                    isDragging
-                        ? theme.primaryColor
-                        : (isDark
-                            ? const Color(0xFF1F2937)
-                            : const Color(0xFFE2E8F0)),
+                color: isDragging
+                    ? theme.primaryColor
+                    : (isDark
+                          ? const Color(0xFF1F2937)
+                          : const Color(0xFFE2E8F0)),
                 width: 2.0,
               ),
               boxShadow: [
                 BoxShadow(
-                  color:
-                      isDragging
-                          ? theme.primaryColor.withValues(alpha: 0.15)
-                          : Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+                  color: isDragging
+                      ? theme.primaryColor.withValues(alpha: 0.15)
+                      : Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -59,10 +57,9 @@ class MobileEmptyState extends StatelessWidget {
                   duration: const Duration(milliseconds: 200),
                   padding: EdgeInsets.all(isDragging ? 26 : 20),
                   decoration: BoxDecoration(
-                    color:
-                        isDragging
-                            ? theme.primaryColor.withValues(alpha: 0.1)
-                            : theme.primaryColor.withValues(alpha: 0.05),
+                    color: isDragging
+                        ? theme.primaryColor.withValues(alpha: 0.1)
+                        : theme.primaryColor.withValues(alpha: 0.05),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -86,9 +83,7 @@ class MobileEmptyState extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  isDragging
-                      ? "Release to load your documents and images."
-                      : "Drag and drop your PDFs, images, or documents here, or browse files on your device.",
+                  isDragging ? "Release to load your documents and images." : "Drag and drop your PDFs, images, or documents here, or browse files on your device.",
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontSize: 14,
                     height: 1.5,

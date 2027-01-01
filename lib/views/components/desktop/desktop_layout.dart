@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../../core/l10n/app_localizations.dart';
 import '../../../view_models/pdf_combiner_view_model.dart';
 import '../../widgets/input_file_card.dart';
@@ -39,9 +40,9 @@ class DesktopLayout extends StatelessWidget {
 
   int _calculateFlexInputFiles() =>
       viewModel.outputFiles.isEmpty ||
-              viewModel.selectedFiles.length <= viewModel.outputFiles.length
-          ? 1
-          : 2;
+          viewModel.selectedFiles.length <= viewModel.outputFiles.length
+      ? 1
+      : 2;
 
   int _calculateFlexOutputFiles() =>
       viewModel.outputFiles.length <= viewModel.selectedFiles.length ? 1 : 2;
@@ -81,127 +82,117 @@ class DesktopLayout extends StatelessWidget {
         ),
         const Divider(height: 1),
         Expanded(
-          child:
-              viewModel.isEmpty()
-                  ? DesktopEmptyState(
-                    isDragging: isDragging,
-                    onPickFiles: onPickFiles,
-                  )
-                  : Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Left Column (Inputs)
-                      Expanded(
-                        flex: 3,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+          child: viewModel.isEmpty()
+              ? DesktopEmptyState(
+                  isDragging: isDragging,
+                  onPickFiles: onPickFiles,
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Left Column (Inputs)
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 20.0,
+                              top: 20.0,
+                              bottom: 8.0,
+                              right: 20.0,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  AppLocalizations.of(context)
+                                      .input_files_title,
+                                  style: theme.textTheme.headlineMedium,
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.add_circle_outline),
+                                  onPressed: pickingFiles ? null : onPickFiles,
+                                  tooltip: AppLocalizations.of(context)
+                                      .add_new_files_tooltip,
+                                  color: theme.primaryColor,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            flex: _calculateFlexInputFiles(),
+                            child: ReorderableListView.builder(
+                              buildDefaultDragHandles: false,
+                              itemCount: viewModel.selectedFiles.length,
+                              onReorderItem: onReorder,
+                              physics: const BouncingScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                final filePath = viewModel.selectedFiles[index];
+                                return InputFileCard(
+                                  key: ValueKey(filePath),
+                                  index: index,
+                                  filePath: filePath,
+                                  isDesktop: true,
+                                  onRemove: () => onRemoveInput(index),
+                                  onOpen: () => onOpenInput(index),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Vertical divider
+                    const VerticalDivider(width: 1),
+                    // Right Column (Outputs & Actions)
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (viewModel.outputFiles.isNotEmpty) ...[
                             Padding(
                               padding: const EdgeInsets.only(
                                 left: 20.0,
                                 top: 20.0,
                                 bottom: 8.0,
-                                right: 20.0,
                               ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    ).input_files_title,
-                                    style: theme.textTheme.headlineMedium,
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.add_circle_outline),
-                                    onPressed:
-                                        pickingFiles ? null : onPickFiles,
-                                    tooltip:
-                                        AppLocalizations.of(
-                                          context,
-                                        ).add_new_files_tooltip,
-                                    color: theme.primaryColor,
-                                  ),
-                                ],
+                              child: Text(
+                                AppLocalizations.of(context).output_files_title,
+                                style: theme.textTheme.headlineMedium,
                               ),
                             ),
                             Expanded(
-                              flex: _calculateFlexInputFiles(),
-                              child: ReorderableListView.builder(
-                                buildDefaultDragHandles: false,
-                                itemCount: viewModel.selectedFiles.length,
-                                onReorderItem: onReorder,
+                              flex: _calculateFlexOutputFiles(),
+                              child: ListView.builder(
+                                shrinkWrap: true,
                                 physics: const BouncingScrollPhysics(),
+                                itemCount: viewModel.outputFiles.length,
                                 itemBuilder: (context, index) {
-                                  final filePath =
-                                      viewModel.selectedFiles[index];
-                                  return InputFileCard(
-                                    key: ValueKey(filePath),
+                                  final filePath = viewModel.outputFiles[index];
+                                  return OutputFileCard(
                                     index: index,
                                     filePath: filePath,
-                                    isDesktop: true,
-                                    onRemove: () => onRemoveInput(index),
-                                    onOpen: () => onOpenInput(index),
+                                    onOpen: () => onOpenOutput(index),
+                                    onCopy: () => onCopyOutput(index),
+                                    onSave: () => onSaveOutput(index),
                                   );
                                 },
                               ),
                             ),
+                            const Divider(),
+                          ] else ...[
+                            const Spacer(),
                           ],
-                        ),
+                          _buildBottomBarOptions(context),
+                          const SizedBox(height: 16),
+                        ],
                       ),
-                      // Vertical divider
-                      const VerticalDivider(width: 1),
-                      // Right Column (Outputs & Actions)
-                      Expanded(
-                        flex: 2,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (viewModel.outputFiles.isNotEmpty) ...[
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 20.0,
-                                  top: 20.0,
-                                  bottom: 8.0,
-                                ),
-                                child: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).output_files_title,
-                                  style: theme.textTheme.headlineMedium,
-                                ),
-                              ),
-                              Expanded(
-                                flex: _calculateFlexOutputFiles(),
-                                child: ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const BouncingScrollPhysics(),
-                                  itemCount: viewModel.outputFiles.length,
-                                  itemBuilder: (context, index) {
-                                    final filePath =
-                                        viewModel.outputFiles[index];
-                                    return OutputFileCard(
-                                      index: index,
-                                      filePath: filePath,
-                                      onOpen: () => onOpenOutput(index),
-                                      onCopy: () => onCopyOutput(index),
-                                      onSave: () => onSaveOutput(index),
-                                    );
-                                  },
-                                ),
-                              ),
-                              const Divider(),
-                            ] else ...[
-                              const Spacer(),
-                            ],
-                            _buildBottomBarOptions(context),
-                            const SizedBox(height: 16),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
+                ),
         ),
       ],
     );
@@ -216,24 +207,20 @@ class DesktopLayout extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Expanded(
-            child:
-                isNotSinglePdf
-                    ? ElevatedButton.icon(
-                      onPressed: onCreatePdf,
-                      icon: const Icon(Icons.picture_as_pdf_rounded),
-                      label: Text(
-                        AppLocalizations.of(context).create_pdf_button,
-                      ),
-                    )
-                    : OutlinedButton.icon(
-                      onPressed: onCreateImages,
-                      icon: const Icon(Icons.image_outlined),
-                      label: Text(
-                        AppLocalizations.of(
-                          context,
-                        ).create_images_from_pdf_button,
-                      ),
+            child: isNotSinglePdf
+                ? ElevatedButton.icon(
+                    onPressed: onCreatePdf,
+                    icon: const Icon(Icons.picture_as_pdf_rounded),
+                    label: Text(AppLocalizations.of(context).create_pdf_button),
+                  )
+                : OutlinedButton.icon(
+                    onPressed: onCreateImages,
+                    icon: const Icon(Icons.image_outlined),
+                    label: Text(
+                      AppLocalizations.of(context)
+                          .create_images_from_pdf_button,
                     ),
+                  ),
           ),
         ],
       ),

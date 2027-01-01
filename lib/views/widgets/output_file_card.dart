@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:file_magic_number/file_magic_number.dart';
 import 'package:drag_pdf/core/l10n/app_localizations.dart';
@@ -130,10 +130,8 @@ class _OutputFileCardState extends State<OutputFileCard> {
                 ),
                 IconButton(
                   icon: Icon(Icons.copy_all_rounded, color: theme.primaryColor),
-                  tooltip:
-                      AppLocalizations.of(
-                        context,
-                      ).snackbar_copy_output_to_clipboard,
+                  tooltip: AppLocalizations.of(context)
+                      .snackbar_copy_output_to_clipboard,
                   onPressed: widget.onCopy,
                 ),
               ],

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:file_magic_number/file_magic_number.dart';
 import 'package:drag_pdf/views/widgets/file_type_icon.dart';
@@ -195,9 +195,8 @@ class _InputFileCardState extends State<InputFileCard> {
                         } else {
                           return Text(
                             snapshot.data?.size() ??
-                                AppLocalizations.of(
-                                  context,
-                                ).unknown_size_message,
+                                AppLocalizations.of(context)
+                                    .unknown_size_message,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontSize: 12,
                             ),

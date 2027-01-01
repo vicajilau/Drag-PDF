@@ -24,7 +24,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:drag_pdf/views/widgets/expandable/action_button.dart';
 import 'package:drag_pdf/views/widgets/expandable/expandable_fab.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:platform_detail/platform_detail.dart';
@@ -75,116 +75,100 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
           onTap: _handleTapOutside,
           behavior: HitTestBehavior.translucent,
           child: Scaffold(
-            appBar:
-                !PlatformDetail.isMobile || isDesktop
-                    ? null
-                    : AppBar(
-                      title: Text(AppLocalizations.of(context).titleAppBar),
-                      actions: [
-                        IconButton(
-                          onPressed:
-                              _viewModel.selectedFiles.isEmpty || _pickingFiles
-                                  ? null
-                                  : _restart,
-                          icon: const Icon(Icons.restart_alt),
-                          tooltip:
-                              AppLocalizations.of(context).restart_app_tooltip,
-                        ),
-                      ],
-                    ),
-            body: SafeArea(
-              child:
-                  isLoading()
-                      ? const LoadingScreen()
-                      : DropTarget(
-                        onDragEntered:
-                            (details) => setState(() => _isDragging = true),
-                        onDragExited:
-                            (details) => setState(() => _isDragging = false),
-                        onDragDone: (details) {
-                          setState(() {
-                            _isDragging = false;
-                          });
-                          _viewModel.addFilesDragAndDrop(details.files);
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          color:
-                              _isDragging
-                                  ? theme.primaryColor.withValues(alpha: 0.04)
-                                  : Colors.transparent,
-                          child:
-                              isDesktop
-                                  ? DesktopLayout(
-                                    viewModel: _viewModel,
-                                    isDragging: _isDragging,
-                                    pickingFiles: _pickingFiles,
-                                    onPickFiles: _pickAnyFiles,
-                                    onRestart: _restart,
-                                    onOpenInput: _openInputFile,
-                                    onRemoveInput: (index) {
-                                      final fileName = p.basename(
-                                        _viewModel.selectedFiles[index],
-                                      );
-                                      _viewModel.removeFileAt(index);
-                                      _showSnackbarSafely(
-                                        AppLocalizations.of(
-                                          context,
-                                        ).file_removed_message(fileName),
-                                      );
-                                    },
-                                    onReorder: _onReorderFiles,
-                                    onOpenOutput: _openOutputFile,
-                                    onCopyOutput: _copyOutputToClipboard,
-                                    onSaveOutput: _saveOutputFile,
-                                    onCreatePdf: _createPdfFromMix,
-                                    onCreateImages: _createImagesFromPDF,
-                                  )
-                                  : MobileLayout(
-                                    viewModel: _viewModel,
-                                    isDragging: _isDragging,
-                                    pickingFiles: _pickingFiles,
-                                    onPickGallery: _pickFiles,
-                                    onPickFiles: _pickAnyFiles,
-                                    onPickScanner: () {
-                                      scanDocument.scanDocumentCamera((
-                                        FilePickerResult? result,
-                                      ) {
-                                        if (result != null) {
-                                          _pickFiles(result: result);
-                                        } else {
-                                          _pickFiles();
-                                        }
-                                      });
-                                    },
-                                    onOpenInput: _openInputFile,
-                                    onRemoveInput: (index) {
-                                      final fileName = p.basename(
-                                        _viewModel.selectedFiles[index],
-                                      );
-                                      _viewModel.removeFileAt(index);
-                                      _showSnackbarSafely(
-                                        AppLocalizations.of(
-                                          context,
-                                        ).file_removed_message(fileName),
-                                      );
-                                    },
-                                    onReorder: _onReorderFiles,
-                                    onOpenOutput: _openOutputFile,
-                                    onCopyOutput: _copyOutputToClipboard,
-                                    onSaveOutput: _saveOutputFile,
-                                  ),
-                        ),
+            appBar: !PlatformDetail.isMobile || isDesktop
+                ? null
+                : AppBar(
+                    title: Text(AppLocalizations.of(context).titleAppBar),
+                    actions: [
+                      IconButton(
+                        onPressed:
+                            _viewModel.selectedFiles.isEmpty || _pickingFiles
+                            ? null
+                            : _restart,
+                        icon: const Icon(Icons.restart_alt),
+                        tooltip: AppLocalizations.of(context)
+                            .restart_app_tooltip,
                       ),
+                    ],
+                  ),
+            body: SafeArea(
+              child: isLoading()
+                  ? const LoadingScreen()
+                  : DropTarget(
+                      onDragEntered: (details) =>
+                          setState(() => _isDragging = true),
+                      onDragExited: (details) =>
+                          setState(() => _isDragging = false),
+                      onDragDone: (details) {
+                        setState(() {
+                          _isDragging = false;
+                        });
+                        _viewModel.addFilesDragAndDrop(details.files);
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        color: _isDragging
+                            ? theme.primaryColor.withValues(alpha: 0.04)
+                            : Colors.transparent,
+                        child: isDesktop
+                            ? DesktopLayout(
+                                viewModel: _viewModel,
+                                isDragging: _isDragging,
+                                pickingFiles: _pickingFiles,
+                                onPickFiles: _pickAnyFiles,
+                                onRestart: _restart,
+                                onOpenInput: _openInputFile,
+                                onRemoveInput: (index) {
+                                  final fileName = p.basename(
+                                    _viewModel.selectedFiles[index],
+                                  );
+                                  _viewModel.removeFileAt(index);
+                                  _showSnackbarSafely(
+                                    AppLocalizations.of(context)
+                                        .file_removed_message(fileName),
+                                  );
+                                },
+                                onReorder: _onReorderFiles,
+                                onOpenOutput: _openOutputFile,
+                                onCopyOutput: _copyOutputToClipboard,
+                                onSaveOutput: _saveOutputFile,
+                                onCreatePdf: _createPdfFromMix,
+                                onCreateImages: _createImagesFromPDF,
+                              )
+                            : MobileLayout(
+                                viewModel: _viewModel,
+                                isDragging: _isDragging,
+                                pickingFiles: _pickingFiles,
+                                onPickGallery: _pickFiles,
+                                onPickFiles: _pickAnyFiles,
+                                onPickScanner: _scanDocument,
+                                onOpenInput: _openInputFile,
+                                onRemoveInput: (index) {
+                                  final fileName = p.basename(
+                                    _viewModel.selectedFiles[index],
+                                  );
+                                  _viewModel.removeFileAt(index);
+                                  _showSnackbarSafely(
+                                    AppLocalizations.of(context)
+                                        .file_removed_message(fileName),
+                                  );
+                                },
+                                onReorder: _onReorderFiles,
+                                onOpenOutput: _openOutputFile,
+                                onCopyOutput: _copyOutputToClipboard,
+                                onSaveOutput: _saveOutputFile,
+                              ),
+                      ),
+                    ),
             ),
             bottomNavigationBar:
                 !isDesktop && _viewModel.selectedFiles.isNotEmpty
-                    ? getBottomBarOptions()
-                    : null,
+                ? getBottomBarOptions()
+                : null,
             floatingActionButton:
                 !PlatformDetail.isMobile || isDesktop || _viewModel.isEmpty()
-                    ? null
-                    : getFloatButton(),
+                ? null
+                : getFloatButton(),
           ),
         );
       },
@@ -203,8 +187,10 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
           Tooltip(
             message: AppLocalizations.of(context).select_from_gallery_button,
             child: ActionButton(
-              onPressed:
-                  () async => {_fabKey.currentState?.close(), _pickFiles()},
+              onPressed: () async => {
+                _fabKey.currentState?.close(),
+                _pickFiles(),
+              },
               icon: const Icon(Icons.image),
             ),
           ),
@@ -221,17 +207,10 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
           Tooltip(
             message: AppLocalizations.of(context).select_from_scanner_button,
             child: ActionButton(
-              onPressed:
-                  () async => {
-                    _fabKey.currentState?.close(),
-                    scanDocument.scanDocumentCamera((FilePickerResult? result) {
-                      if (result != null) {
-                        _pickFiles(result: result);
-                      } else {
-                        _pickFiles();
-                      }
-                    }),
-                  },
+              onPressed: () async => {
+                _fabKey.currentState?.close(),
+                _scanDocument(),
+              },
               icon: const Icon(Icons.document_scanner),
             ),
           ),
@@ -255,35 +234,31 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Expanded(
-            child:
-                isNotSinglePdf
-                    ? ElevatedButton.icon(
-                      onPressed: _createPdfFromMix,
-                      icon: const Icon(Icons.picture_as_pdf_rounded),
-                      label: Text(
-                        AppLocalizations.of(context).create_pdf_button,
-                      ),
-                    )
-                    : OutlinedButton.icon(
-                      onPressed: _createImagesFromPDF,
-                      icon: const Icon(Icons.image_outlined),
-                      label: Text(
-                        AppLocalizations.of(
-                          context,
-                        ).create_images_from_pdf_button,
-                      ),
+            child: isNotSinglePdf
+                ? ElevatedButton.icon(
+                    onPressed: _createPdfFromMix,
+                    icon: const Icon(Icons.picture_as_pdf_rounded),
+                    label: Text(AppLocalizations.of(context).create_pdf_button),
+                  )
+                : OutlinedButton.icon(
+                    onPressed: _createImagesFromPDF,
+                    icon: const Icon(Icons.image_outlined),
+                    label: Text(
+                      AppLocalizations.of(context)
+                          .create_images_from_pdf_button,
                     ),
+                  ),
           ),
         ],
       ),
     );
   }
 
-  Future<void> _pickFiles({FilePickerResult? result}) async {
+  Future<void> _pickFiles() async {
     setState(() {
       _pickingFiles = true;
     });
-    await _viewModel.pickImages(result);
+    await _viewModel.pickImages();
     setState(() {
       _pickingFiles = false;
     });
@@ -294,12 +269,17 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
       _pickingFiles = true;
     });
     final result = await FilePicker.pickFiles(type: FileType.any);
-    if (result != null) {
-      await _viewModel.prepareFiles(result);
-    }
+    _viewModel.prepareFiles(result);
     setState(() {
       _pickingFiles = false;
     });
+  }
+
+  Future<void> _scanDocument() async {
+    final paths = await scanDocument.scanDocumentCamera();
+    if (paths != null) {
+      _viewModel.addFiles(paths);
+    }
   }
 
   Future<void> _saveOutputFile(int index) async {
@@ -313,7 +293,6 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
 
         final outputPath = await FilePicker.saveFile(
           fileName: fileName,
-          type: FileType.any,
           bytes: bytes,
         );
 
@@ -346,9 +325,8 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
         _progress = 1.0;
       });
       if (mounted) {
-        final message = AppLocalizations.of(
-          context,
-        ).success_snackbar_single_file(outputPath);
+        final message = AppLocalizations.of(context)
+            .success_snackbar_single_file(outputPath);
         _showSnackbarSafely(message);
       }
     } catch (e) {
@@ -369,13 +347,11 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
         _progress = 1.0;
       });
       if (mounted) {
-        String message = AppLocalizations.of(
-          context,
-        ).success_snackbar_single_file(outputPaths.first);
+        String message = AppLocalizations.of(context)
+            .success_snackbar_single_file(outputPaths.first);
         if (outputPaths.length > 1) {
-          message = AppLocalizations.of(
-            context,
-          ).success_snackbar_multiple_files(outputPaths.length);
+          message = AppLocalizations.of(context)
+              .success_snackbar_multiple_files(outputPaths.length);
         }
         _showSnackbarSafely(message);
       }
@@ -423,9 +399,8 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
 
   void _showSnackbarSafely(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 }

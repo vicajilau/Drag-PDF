@@ -21,7 +21,7 @@ Public License along with Drag-PDF. If not, see
 */
 import 'package:drag_pdf/core/theme.dart';
 import 'package:drag_pdf/views/pdf_combiner_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/app_localizations.dart';
 
