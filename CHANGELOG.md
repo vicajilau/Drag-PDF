@@ -1,3 +1,19 @@
+## 5.0.0
+### Features & UI
+* New design: the files are a grid of numbered page thumbnails that can be dragged into order.
+* New screen to name, share, save and open what has been created.
+* Receive PDFs and images shared from other apps on Android.
+* List of recent PDFs and image conversions.
+* Undo the removal of a file.
+* New app icon and fonts.
+
+### Fixes
+* Fixed adding files with the button on web.
+* Fixed several problems with file handling.
+
+### Build & Dependencies
+* Upgraded to Flutter 3.50 and `pdf_combiner` 7.0.0, and updated the other dependencies.
+
 ## 4.1.0
 ### Features & UI
 * Implemented adaptive layout architecture with platform-specific components and refactored the file management UI.

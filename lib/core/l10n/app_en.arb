@@ -38,6 +38,7 @@
   "delete_pdf_question": "Delete {name}? This cannot be undone.",
   "@delete_pdf_question": {"placeholders": {"name": {"type": "String"}}},
   "delete_button": "Delete",
+  "privacy_policy": "Privacy policy",
   "file_removed_message": "File ({path}) removed.",
   "failed_open_file": "Failed to open file. Error: ({error}).",
   "success_save_file": "File saved successfully!",

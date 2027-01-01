@@ -152,6 +152,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get delete_button => 'Borrar';
 
   @override
+  String get privacy_policy => 'Política de privacidad';
+
+  @override
   String file_removed_message(Object path) {
     return 'Fichero ($path) eliminado.';
   }

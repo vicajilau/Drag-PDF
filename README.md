@@ -2,6 +2,8 @@
 
 # Drag PDF: Create PDF Documents Easy
 
+[Website](https://vicajilau.github.io/Drag-PDF/) · [Use it in your browser](https://vicajilau.github.io/Drag-PDF/app/)
+
 Drag PDF is an open-source app built with Flutter to combine documents and images into a PDF. It runs on Android, iOS, macOS, Windows, Linux and the web.
 
 ## Features

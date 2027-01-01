@@ -4,6 +4,8 @@ _Last updated: January 2027_
 
 **Drag PDF** is an open-source, non-profit project.
 
+**Developer:** Victor Carreras, who publishes Drag PDF on the app stores.
+
 ## What we collect
 
 Nothing. The app has no accounts, analytics, advertising or crash reporting, and we do not receive your files or any data about you.
@@ -11,6 +13,10 @@ Nothing. The app has no accounts, analytics, advertising or crash reporting, and
 ## Your files
 
 Your documents and images are processed on your device and are not uploaded anywhere. The files the app creates stay on your device until you delete them or save them somewhere else.
+
+## Keeping and deleting data
+
+We keep no data about you, so there is nothing for us to delete. On your device, what the app creates stays until you delete it from the list of recent files, and files shared to the Android app are copied to its cache, which is emptied when the app starts again. Uninstalling the app on Android or iOS removes all of it. On desktop, the created files are in your Documents folder and remain until you delete them.
 
 ## Third-party components
 
