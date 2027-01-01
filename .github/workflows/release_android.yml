@@ -4,9 +4,17 @@ on:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+*'
 
+permissions:
+  contents: read
+
 jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
   publish_android_release:
     name: Generate Android Release
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

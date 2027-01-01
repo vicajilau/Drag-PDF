@@ -30,7 +30,7 @@ To set up the project locally:
 
 ```bash
 git clone https://github.com/vicajilau/Drag-PDF
-cd drag-pdf
+cd Drag-PDF
 flutter pub get
 ```
 
@@ -50,7 +50,7 @@ You can contribute in many ways:
 - 📝 Improve the documentation
 - 💄 Refactor or optimize existing code
 
-To get started, check the [Issues](https://github.com/your-username/drag-pdf/issues) section. Look for labels such as `good first issue` or `help wanted`.
+To get started, check the [Issues](https://github.com/vicajilau/Drag-PDF/issues) section. Look for labels such as `good first issue` or `help wanted`.
 
 ## Style Guide
 
@@ -94,18 +94,6 @@ When reporting a bug, please include:
 - Any relevant logs, screenshots, or browser/device information.
 
 This helps us reproduce and fix the issue more efficiently.
-
-## Code of Conduct
-
-We’re committed to fostering a friendly and inclusive environment.
-
-By contributing to this project, you agree to:
-
-- Treat everyone with respect and empathy.
-- Avoid offensive, derogatory, or discriminatory language.
-- Collaborate in good faith.
-
-Unacceptable behavior will result in a warning or ban from the project depending on the severity.
 
 ## Questions
 

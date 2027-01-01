@@ -23,18 +23,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lottie/lottie.dart';
 
-class Loading {
-  static bool isPresented = false;
-
-  static void show() {
-    isPresented = true;
-  }
-
-  static void hide() {
-    isPresented = false;
-  }
-}
-
 class LoadingScreen extends StatefulWidget {
   const LoadingScreen({super.key});
 
