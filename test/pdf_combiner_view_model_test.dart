@@ -38,7 +38,7 @@ void main() {
     late PdfCombinerViewModel viewModel;
 
     setUp(() {
-      viewModel = PdfCombinerViewModel();
+      viewModel = PdfCombinerViewModel(isSupported: (_) async => true);
     });
 
     test('Initial state should be empty', () {
@@ -60,7 +60,7 @@ void main() {
         final file2 = _FakePlatformFile('path/to/file2.png');
         final result = [file1, file2];
 
-        viewModel.prepareFiles(result);
+        await viewModel.prepareFiles(result);
 
         expect(viewModel.selectedFiles.length, 2);
         expect(viewModel.selectedFiles[0], 'path/to/file1.pdf');
@@ -74,7 +74,7 @@ void main() {
       final file1 = _FakePlatformFile('path/to/file1.pdf');
       final file2 = _FakePlatformFile('path/to/file2.png');
       final result = [file1, file2];
-      viewModel.prepareFiles(result);
+      await viewModel.prepareFiles(result);
 
       bool notified = false;
       viewModel.addListener(() {
@@ -94,7 +94,7 @@ void main() {
         final file1 = _FakePlatformFile('path/to/file1.pdf');
         final file2 = _FakePlatformFile('path/to/file2.png');
         final result = [file1, file2];
-        viewModel.prepareFiles(result);
+        await viewModel.prepareFiles(result);
 
         bool notified = false;
         viewModel.addListener(() {
@@ -114,7 +114,7 @@ void main() {
       () async {
         final file1 = _FakePlatformFile('path/to/file1.pdf');
         final result = [file1];
-        viewModel.prepareFiles(result);
+        await viewModel.prepareFiles(result);
 
         bool notified = false;
         viewModel.addListener(() {
@@ -135,18 +135,36 @@ void main() {
 
       // One non-pdf: should return true
       final fileImage = _FakePlatformFile('path/to/file.png');
-      viewModel.prepareFiles([fileImage]);
+      await viewModel.prepareFiles([fileImage]);
       expect(viewModel.isNotSinglePdfLoaded(), isTrue);
 
       // One pdf: should return false
       viewModel.restart();
       final filePdf = _FakePlatformFile('path/to/file.pdf');
-      viewModel.prepareFiles([filePdf]);
+      await viewModel.prepareFiles([filePdf]);
       expect(viewModel.isNotSinglePdfLoaded(), isFalse);
 
       // Multiple files including pdf: should return true
-      viewModel.prepareFiles([fileImage]);
+      await viewModel.prepareFiles([fileImage]);
       expect(viewModel.isNotSinglePdfLoaded(), isTrue);
     });
+
+    test('the same file added twice gets two different entries', () async {
+      await viewModel.addFiles(['a.pdf', 'a.pdf']);
+      expect(viewModel.selectedFiles, ['a.pdf', 'a.pdf']);
+      expect(viewModel.files.map((file) => file.id).toSet(), hasLength(2));
+
+      final remaining = viewModel.files.last.id;
+      viewModel.removeFileAt(0);
+      expect(viewModel.files.single.id, remaining);
+    });
+
+    test(
+      'a single PDF is detected whatever the case of its extension',
+      () async {
+        await viewModel.addFiles(['SCAN.PDF']);
+        expect(viewModel.isNotSinglePdfLoaded(), isFalse);
+      },
+    );
   });
 }

@@ -30,45 +30,60 @@ import 'package:pdf_combiner/models/merge_input.dart';
 import 'package:pdf_combiner/pdf_combiner.dart';
 import 'package:platform_detail/platform_detail.dart';
 
-class PdfCombinerViewModel extends ChangeNotifier {
-  final List<String> _selectedFiles =
-      []; // List to store selected PDF file paths
-  final List<String> _outputFiles = []; // Path for the combined output file
+import '../document_utils/output_paths.dart';
+import '../document_utils/supported_files.dart';
+import '../models/selected_file.dart';
 
-  List<String> get selectedFiles => List.unmodifiable(_selectedFiles);
+class PdfCombinerViewModel extends ChangeNotifier {
+  final Future<bool> Function(String path) _isSupported;
+  final List<SelectedFile> _files = []; // Files to turn into a PDF
+  final List<String> _outputFiles = []; // Path for the combined output file
+  int _nextId = 0;
+
+  PdfCombinerViewModel({this._isSupported = isSupportedFile});
+
+  List<SelectedFile> get files => List.unmodifiable(_files);
+  List<String> get selectedFiles =>
+      List.unmodifiable(_files.map((file) => file.path));
   List<String> get outputFiles => List.unmodifiable(_outputFiles);
 
   /// Allows the user to pick multiple image files and adds them to the selection.
-  Future<void> pickImages() async {
+  ///
+  /// Returns the paths that were skipped because their type is not supported.
+  Future<List<String>> pickImages() async {
     final files = await FilePicker.pickFiles(type: FileType.image);
-    prepareFiles(files);
+    return prepareFiles(files);
   }
 
   /// Adds the [files] returned by the file picker that have a local path.
   ///
-  /// Does nothing if [files] is empty, i.e. the user canceled the picker.
-  void prepareFiles(List<PlatformFile> files) {
-    addFiles(files.map((file) => file.path).nonNulls.toList());
-  }
+  /// Returns the paths that were skipped because their type is not supported.
+  Future<List<String>> prepareFiles(List<PlatformFile> files) =>
+      addFiles(files.map((file) => file.path).nonNulls.toList());
+
+  /// Adds the files dropped by the user.
+  ///
+  /// Returns the paths that were skipped because their type is not supported.
+  Future<List<String>> addFilesDragAndDrop(List<DropItem> files) =>
+      addFiles(files.map((file) => file.path).toList());
 
   /// Adds the files located at [paths] to the selection.
-  void addFiles(List<String> paths) {
-    if (paths.isEmpty) return;
-    _selectedFiles.addAll(paths);
-    _outputFiles.clear();
-    notifyListeners();
-  }
-
-  /// drag-and-drop functionality for adding files.
   ///
-  /// This function allows users to drag files into the designated area,
-  /// automatically adding them to the selected file list for further processing.
-  ///
-  /// @return Void
-  Future<void> addFilesDragAndDrop(List<DropItem> files) async {
-    _selectedFiles.addAll(files.map((file) => file.path));
-    _outputFiles.clear();
-    notifyListeners();
+  /// Returns the paths that were skipped because their type is not supported.
+  Future<List<String>> addFiles(List<String> paths) async {
+    final supported = <String>[];
+    final rejected = <String>[];
+    for (final path in paths) {
+      (await _isSupported(path) ? supported : rejected).add(path);
+    }
+    if (supported.isNotEmpty) {
+      _files.addAll(
+        supported.map((path) => SelectedFile(id: _nextId++, path: path)),
+      );
+      _outputFiles.clear();
+      notifyListeners();
+    }
+    return rejected;
   }
 
   /// Checks if the collection is empty.
@@ -77,22 +92,21 @@ class PdfCombinerViewModel extends ChangeNotifier {
   /// It returns `true` if the collection is empty, and `false` otherwise.
   ///
   /// @return `true` if the collection is empty, `false` otherwise.
-  bool isEmpty() => _selectedFiles.isEmpty;
+  bool isEmpty() => _files.isEmpty;
 
   /// Restart the selected files
   void restart() {
-    _selectedFiles.clear();
+    _files.clear();
     _outputFiles.clear();
     notifyListeners();
   }
 
   /// Combine selected PDF files into a single output file
   Future<String> combinePdfs() async {
-    final directory = await _getOutputDirectory();
-    String outputFilePath = '${directory?.path}/combined_output.pdf';
+    final outputFilePath = await _newPdfPath();
 
     final result = await PdfCombiner.mergeMultiplePDFs(
-      inputs: _selectedFiles.map((path) => MergeInput.path(path)).toList(),
+      inputs: selectedFiles.map((path) => MergeInput.path(path)).toList(),
       outputPath: outputFilePath,
     ); // Combine the PDFs
 
@@ -104,10 +118,9 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
   /// Create a PDF file from a list of images
   Future<String> createPDFFromImages() async {
-    final directory = await _getOutputDirectory();
-    String outputFilePath = '${directory?.path}/combined_output.pdf';
+    final outputFilePath = await _newPdfPath();
     final result = await PdfCombiner.createPDFFromMultipleImages(
-      inputs: _selectedFiles.map((path) => MergeInput.path(path)).toList(),
+      inputs: selectedFiles.map((path) => MergeInput.path(path)).toList(),
       outputPath: outputFilePath,
     );
 
@@ -119,10 +132,9 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
   /// Create a PDF file from a list of documents
   Future<String> createPDFFromDocuments() async {
-    final directory = await _getOutputDirectory();
-    String outputFilePath = '${directory?.path}/combined_output.pdf';
+    final outputFilePath = await _newPdfPath();
     final result = await PdfCombiner.generatePDFFromDocuments(
-      inputs: _selectedFiles.map((path) => MergeInput.path(path)).toList(),
+      inputs: selectedFiles.map((path) => MergeInput.path(path)).toList(),
       outputPath: outputFilePath,
     );
 
@@ -134,17 +146,32 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
   /// Create a PDF file from a list of images
   Future<List<String>> createImagesFromPDF() async {
-    final directory = await _getOutputDirectory();
-    final outputFilePath = '${directory?.path}';
+    final outputDirPath = await _newImagesDirectory();
     final results = await PdfCombiner.createImageFromPDF(
-      input: MergeInput.path(_selectedFiles.first),
-      outputDirPath: outputFilePath,
+      input: MergeInput.path(_files.first.path),
+      outputDirPath: outputDirPath,
     );
 
     _outputFiles.clear();
     _outputFiles.addAll(results);
     notifyListeners();
     return results;
+  }
+
+  /// Path for a new PDF that does not overwrite the previous ones.
+  Future<String> _newPdfPath() async {
+    final directory = await _getOutputDirectory();
+    if (directory == null) return 'combined_output.pdf'; // Web
+    return availablePath(directory.path, 'combined_output', '.pdf');
+  }
+
+  /// New folder for the images of a PDF, as their names are always the same.
+  Future<String> _newImagesDirectory() async {
+    final directory = await _getOutputDirectory();
+    if (directory == null) return ''; // Web
+    final images = Directory(availablePath(directory.path, 'pdf_images'));
+    await images.create(recursive: true);
+    return images.path;
   }
 
   /// Get the appropriate directory for saving the output file
@@ -173,27 +200,27 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
   /// Copy the selected files' paths to the clipboard
   Future<void> copySelectedFilesToClipboard(int index) async {
-    if (_selectedFiles.isNotEmpty) {
+    if (_files.isNotEmpty) {
       await Clipboard.setData(
-        ClipboardData(text: _selectedFiles[index]),
+        ClipboardData(text: _files[index].path),
       ); // Copy selected files to clipboard
     }
   }
 
   /// Removes the selected files
   void removeFileAt(int index) {
-    _selectedFiles.removeAt(index);
+    _files.removeAt(index);
     notifyListeners();
   }
 
   /// Reorder the selected files list
   void reorderFiles(int oldIndex, int newIndex) {
-    final file = _selectedFiles.removeAt(oldIndex);
-    _selectedFiles.insert(newIndex, file);
+    final file = _files.removeAt(oldIndex);
+    _files.insert(newIndex, file);
     notifyListeners();
   }
 
   /// Detects if the selected files are not a single PDF file
   bool isNotSinglePdfLoaded() =>
-      _selectedFiles.length != 1 || !_selectedFiles.first.endsWith('.pdf');
+      _files.length != 1 || !_files.first.path.toLowerCase().endsWith('.pdf');
 }

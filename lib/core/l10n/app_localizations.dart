@@ -244,6 +244,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File saved successfully!'**
   String get success_save_file;
+
+  /// No description provided for @unsupported_files_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported files were skipped: ({names}). Only PDF, PNG, JPG and HEIC can be added.'**
+  String unsupported_files_message(String names);
 }
 
 class _AppLocalizationsDelegate

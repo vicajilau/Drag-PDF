@@ -131,7 +131,7 @@ class DesktopLayout extends StatelessWidget {
                               itemBuilder: (context, index) {
                                 final filePath = viewModel.selectedFiles[index];
                                 return InputFileCard(
-                                  key: ValueKey(filePath),
+                                  key: ValueKey(viewModel.files[index].id),
                                   index: index,
                                   filePath: filePath,
                                   isDesktop: true,

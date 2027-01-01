@@ -23,5 +23,6 @@
   "select_file_type_title_dialog": "¿Qué tipo de fichero quieres cargar?",
   "images_button": "Imágenes",
   "save_file_tooltip": "Guardar fichero",
-  "success_save_file": "¡Fichero guardado con éxito!"
+  "success_save_file": "¡Fichero guardado con éxito!",
+  "unsupported_files_message": "Se han omitido ficheros no compatibles: ({names}). Solo se pueden añadir PDF, PNG, JPG y HEIC."
 }
