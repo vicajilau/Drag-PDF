@@ -1,18 +1,23 @@
 flutter_launcher_icons:
   android: "launcher_icon"
+  adaptive_icon_background: "#FFD23F"
+  adaptive_icon_foreground: "branding/icon_android_foreground.png"
+  adaptive_icon_foreground_inset: 0
   ios: true
+  remove_alpha_ios: true
   image_path: "assets/icon.png"
   macos:
     generate: true
-    image_path: "assets/icon.png"
+    image_path: "branding/icon_desktop.png"
   windows:
     generate: true
-    image_path: "assets/icon.png"
+    image_path: "branding/icon_desktop.png"
+    icon_size: 256
   linux:
     generate: true
-    image_path: "assets/icon.png"
+    image_path: "branding/icon_desktop.png"
   web:
     generate: true
     image_path: "assets/icon.png"
-    background_color: "#0B0D19"
-    theme_color: "#FF2A54"
+    background_color: "#2D3A8C"
+    theme_color: "#2D3A8C"
