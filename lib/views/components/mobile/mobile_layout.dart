@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:platform_detail/platform_detail.dart';
+
 import '../../../core/l10n/app_localizations.dart';
 import '../../../view_models/pdf_combiner_view_model.dart';
 import '../../widgets/input_file_card.dart';
@@ -39,9 +40,9 @@ class MobileLayout extends StatelessWidget {
 
   int _calculateFlexInputFiles() =>
       viewModel.outputFiles.isEmpty ||
-              viewModel.selectedFiles.length <= viewModel.outputFiles.length
-          ? 1
-          : 2;
+          viewModel.selectedFiles.length <= viewModel.outputFiles.length
+      ? 1
+      : 2;
 
   int _calculateFlexOutputFiles() =>
       viewModel.outputFiles.length <= viewModel.selectedFiles.length ? 1 : 2;

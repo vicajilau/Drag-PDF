@@ -1,6 +1,37 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:file_picker/file_picker.dart';
+import 'dart:typed_data';
+
+import 'package:cross_file/cross_file.dart';
 import 'package:drag_pdf/view_models/pdf_combiner_view_model.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final class _FakePlatformFile extends PlatformFile {
+  _FakePlatformFile(this.path);
+
+  @override
+  final String path;
+
+  @override
+  String get name => path.split('/').last;
+
+  @override
+  Uri get uri => Uri.file(path);
+
+  @override
+  XFile get xFile => XFile(path);
+
+  @override
+  int? lengthSync() => null;
+
+  @override
+  Future<int?> length() async => null;
+
+  @override
+  Future<Uint8List> readAsBytes() async => Uint8List(0);
+
+  @override
+  Stream<Uint8List> readAsByteStream() => const Stream.empty();
+}
 
 void main() {
   group('PdfCombinerViewModel Tests', () {
@@ -25,19 +56,11 @@ void main() {
           notified = true;
         });
 
-        final file1 = PlatformFile(
-          path: 'path/to/file1.pdf',
-          name: 'file1.pdf',
-          size: 100,
-        );
-        final file2 = PlatformFile(
-          path: 'path/to/file2.png',
-          name: 'file2.png',
-          size: 200,
-        );
-        final result = FilePickerResult([file1, file2]);
+        final file1 = _FakePlatformFile('path/to/file1.pdf');
+        final file2 = _FakePlatformFile('path/to/file2.png');
+        final result = [file1, file2];
 
-        await viewModel.prepareFiles(result);
+        viewModel.prepareFiles(result);
 
         expect(viewModel.selectedFiles.length, 2);
         expect(viewModel.selectedFiles[0], 'path/to/file1.pdf');
@@ -48,18 +71,10 @@ void main() {
     );
 
     test('removeFileAt should remove file and notify listeners', () async {
-      final file1 = PlatformFile(
-        path: 'path/to/file1.pdf',
-        name: 'file1.pdf',
-        size: 100,
-      );
-      final file2 = PlatformFile(
-        path: 'path/to/file2.png',
-        name: 'file2.png',
-        size: 200,
-      );
-      final result = FilePickerResult([file1, file2]);
-      await viewModel.prepareFiles(result);
+      final file1 = _FakePlatformFile('path/to/file1.pdf');
+      final file2 = _FakePlatformFile('path/to/file2.png');
+      final result = [file1, file2];
+      viewModel.prepareFiles(result);
 
       bool notified = false;
       viewModel.addListener(() {
@@ -76,18 +91,10 @@ void main() {
     test(
       'reorderFiles should correctly reorder and notify listeners',
       () async {
-        final file1 = PlatformFile(
-          path: 'path/to/file1.pdf',
-          name: 'file1.pdf',
-          size: 100,
-        );
-        final file2 = PlatformFile(
-          path: 'path/to/file2.png',
-          name: 'file2.png',
-          size: 200,
-        );
-        final result = FilePickerResult([file1, file2]);
-        await viewModel.prepareFiles(result);
+        final file1 = _FakePlatformFile('path/to/file1.pdf');
+        final file2 = _FakePlatformFile('path/to/file2.png');
+        final result = [file1, file2];
+        viewModel.prepareFiles(result);
 
         bool notified = false;
         viewModel.addListener(() {
@@ -105,13 +112,9 @@ void main() {
     test(
       'restart should clear selectedFiles and outputFiles and notify listeners',
       () async {
-        final file1 = PlatformFile(
-          path: 'path/to/file1.pdf',
-          name: 'file1.pdf',
-          size: 100,
-        );
-        final result = FilePickerResult([file1]);
-        await viewModel.prepareFiles(result);
+        final file1 = _FakePlatformFile('path/to/file1.pdf');
+        final result = [file1];
+        viewModel.prepareFiles(result);
 
         bool notified = false;
         viewModel.addListener(() {
@@ -131,26 +134,18 @@ void main() {
       expect(viewModel.isNotSinglePdfLoaded(), isTrue);
 
       // One non-pdf: should return true
-      final fileImage = PlatformFile(
-        path: 'path/to/file.png',
-        name: 'file.png',
-        size: 100,
-      );
-      await viewModel.prepareFiles(FilePickerResult([fileImage]));
+      final fileImage = _FakePlatformFile('path/to/file.png');
+      viewModel.prepareFiles([fileImage]);
       expect(viewModel.isNotSinglePdfLoaded(), isTrue);
 
       // One pdf: should return false
       viewModel.restart();
-      final filePdf = PlatformFile(
-        path: 'path/to/file.pdf',
-        name: 'file.pdf',
-        size: 100,
-      );
-      await viewModel.prepareFiles(FilePickerResult([filePdf]));
+      final filePdf = _FakePlatformFile('path/to/file.pdf');
+      viewModel.prepareFiles([filePdf]);
       expect(viewModel.isNotSinglePdfLoaded(), isFalse);
 
       // Multiple files including pdf: should return true
-      await viewModel.prepareFiles(FilePickerResult([fileImage]));
+      viewModel.prepareFiles([fileImage]);
       expect(viewModel.isNotSinglePdfLoaded(), isTrue);
     });
   });

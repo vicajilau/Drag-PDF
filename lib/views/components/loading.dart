@@ -20,7 +20,7 @@ Public License along with Drag-PDF. If not, see
 <https://www.gnu.org/licenses/>.
 */
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lottie/lottie.dart';
 
 class Loading {
@@ -47,17 +47,16 @@ class _LoadingScreenState extends State<LoadingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child:
-            kIsWeb
-                ? const SizedBox(
-                  width: 80,
-                  height: 80,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 6,
-                    strokeCap: StrokeCap.round,
-                  ),
-                )
-                : Lottie.asset('assets/animations/loading.json'),
+        child: kIsWeb
+            ? const SizedBox(
+                width: 80,
+                height: 80,
+                child: CircularProgressIndicator(
+                  strokeWidth: 6,
+                  strokeCap: StrokeCap.round,
+                ),
+              )
+            : Lottie.asset('assets/animations/loading.json'),
       ),
     );
   }
