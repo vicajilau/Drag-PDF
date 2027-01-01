@@ -82,6 +82,16 @@ void main() {
       expect(viewModel.selectedFiles, ['a.pdf', 'b.pdf']);
     });
 
+    test('keeps the name of files whose path does not have one', () async {
+      await viewModel.addFiles(
+        ['blob:http://localhost/1234'],
+        names: {'blob:http://localhost/1234': 'invoice.pdf'},
+      );
+
+      expect(viewModel.files.single.name, 'invoice.pdf');
+      expect(viewModel.isNotSinglePdfLoaded(), isFalse);
+    });
+
     test('a removed file can be put back where it was', () async {
       await viewModel.addFiles(['a.pdf', 'b.pdf', 'c.pdf']);
 

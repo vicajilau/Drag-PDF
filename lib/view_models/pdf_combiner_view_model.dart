@@ -63,6 +63,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
   final List<String> _outputFiles = []; // Path for the combined output file
   int _nextId = 0;
   String _outputName = defaultOutputName;
+  bool _outputsAreImages = false;
 
   static const defaultOutputName = 'Drag PDF';
 
@@ -92,6 +93,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
   /// Shows something created before as if it had just been created.
   void openRecent(RecentItem item) {
     _outputName = p.basenameWithoutExtension(item.path);
+    _outputsAreImages = item.files.first != item.path;
     _outputFiles
       ..clear()
       ..addAll(item.files);
@@ -117,6 +119,9 @@ class PdfCombinerViewModel extends ChangeNotifier {
   List<String> get selectedFiles =>
       List.unmodifiable(_files.map((file) => file.path));
   List<String> get outputFiles => List.unmodifiable(_outputFiles);
+
+  /// Whether [outputFiles] are the pages of a PDF, not a PDF.
+  bool get outputsAreImages => _outputsAreImages;
 
   /// Name, without extension, of the PDF that will be created.
   String get outputName => _outputName;
@@ -160,16 +165,28 @@ class PdfCombinerViewModel extends ChangeNotifier {
     return prepareFiles(files);
   }
 
-  /// Adds the [files] returned by the file picker that have a local path.
+  /// Adds the [files] returned by the file picker.
   ///
   /// Returns the paths that were skipped because their type is not supported.
-  Future<List<String>> prepareFiles(List<PlatformFile> files) =>
-      addFiles(files.map((file) => file.path).nonNulls.toList());
+  Future<List<String>> prepareFiles(List<PlatformFile> files) {
+    // On web there are no paths, only the URL of the content.
+    final names = <String, String>{
+      for (final file in files)
+        ?file.path ?? (PlatformDetail.isWeb ? file.uri.toString() : null):
+            file.name,
+    };
+    return addFiles(names.keys.toList(), names: names);
+  }
 
   /// Adds the files located at [paths] to the selection.
   ///
   /// Returns the paths that were skipped because their type is not supported.
-  Future<List<String>> addFiles(List<String> paths) async {
+  ///
+  /// [names] gives the names of the paths that do not end with one.
+  Future<List<String>> addFiles(
+    List<String> paths, {
+    Map<String, String> names = const {},
+  }) async {
     final supported = <String>[];
     final rejected = <String>[];
     for (final path in paths) {
@@ -177,7 +194,9 @@ class PdfCombinerViewModel extends ChangeNotifier {
     }
     if (supported.isNotEmpty) {
       _files.addAll(
-        supported.map((path) => SelectedFile(id: _nextId++, path: path)),
+        supported.map(
+          (path) => SelectedFile(id: _nextId++, path: path, name: names[path]),
+        ),
       );
       _outputFiles.clear();
       notifyListeners();
@@ -189,7 +208,10 @@ class PdfCombinerViewModel extends ChangeNotifier {
   ///
   /// Once a PDF has been created it is considered finished, so they start a new
   /// one. Otherwise they join the ones being edited.
-  Future<IncomingFiles> addIncomingFiles(List<String> paths) async {
+  Future<IncomingFiles> addIncomingFiles(
+    List<String> paths, {
+    Map<String, String> names = const {},
+  }) async {
     final supported = <String>[];
     final rejected = <String>[];
     for (final path in paths) {
@@ -198,7 +220,8 @@ class PdfCombinerViewModel extends ChangeNotifier {
     final incoming = IncomingFiles(
       rejected: rejected,
       added: [
-        for (final path in supported) SelectedFile(id: _nextId++, path: path),
+        for (final path in supported)
+          SelectedFile(id: _nextId++, path: path, name: names[path]),
       ],
       previous: List.of(_files),
       previousName: _outputName,
@@ -258,6 +281,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
     _outputFiles.clear();
     _outputFiles.add(result);
+    _outputsAreImages = false;
     notifyListeners();
     await _remember(result);
     return result;
@@ -273,6 +297,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
     _outputFiles.clear();
     _outputFiles.add(result);
+    _outputsAreImages = false;
     notifyListeners();
     await _remember(result);
     return result;
@@ -288,6 +313,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
     _outputFiles.clear();
     _outputFiles.add(result);
+    _outputsAreImages = false;
     notifyListeners();
     await _remember(result);
     return result;
@@ -303,6 +329,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
     _outputFiles.clear();
     _outputFiles.addAll(results);
+    _outputsAreImages = true;
     notifyListeners();
     if (outputDirPath.isNotEmpty) await _remember(outputDirPath);
     return results;
@@ -320,7 +347,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
     final directory = await _getOutputDirectory();
     if (directory == null) return ''; // Web
     // Named after the PDF, to recognize it among the recent ones.
-    final name = p.basenameWithoutExtension(_files.first.path);
+    final name = p.basenameWithoutExtension(_files.first.name);
     final images = Directory(
       availablePath(directory.path, sanitizeFileName(name) ?? 'pdf_images'),
     );
@@ -366,5 +393,5 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
   /// Detects if the selected files are not a single PDF file
   bool isNotSinglePdfLoaded() =>
-      _files.length != 1 || !_files.first.path.toLowerCase().endsWith('.pdf');
+      _files.length != 1 || !_files.first.name.toLowerCase().endsWith('.pdf');
 }

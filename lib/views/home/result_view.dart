@@ -21,7 +21,6 @@ Public License along with Drag-PDF. If not, see
 */
 import 'package:cross_file/cross_file.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 
 import '../../core/extensions/file_size_extension.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -32,6 +31,12 @@ import 'page_thumbnail.dart';
 /// What has been created, and what can be done with it.
 class ResultView extends StatelessWidget {
   final List<String> outputs;
+
+  /// Whether the outputs are images and not a PDF.
+  final bool isImages;
+
+  /// Name of the PDF, without extension.
+  final String name;
   final VoidCallback onBack;
   final VoidCallback onRestart;
   final ValueChanged<String> onRename;
@@ -44,6 +49,8 @@ class ResultView extends StatelessWidget {
   const ResultView({
     super.key,
     required this.outputs,
+    required this.isImages,
+    required this.name,
     required this.onBack,
     required this.onRestart,
     required this.onRename,
@@ -52,8 +59,7 @@ class ResultView extends StatelessWidget {
     required this.onShare,
   });
 
-  bool get _isSinglePdf =>
-      outputs.length == 1 && p.extension(outputs.first) != '.png';
+  bool get _isSinglePdf => !isImages;
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +169,7 @@ class ResultView extends StatelessWidget {
                 if (_isSinglePdf)
                   NameField(
                     key: ValueKey(outputs.first),
-                    name: p.basenameWithoutExtension(outputs.first),
+                    name: name,
                     onSubmitted: onRename,
                   ),
                 if (onShare != null)

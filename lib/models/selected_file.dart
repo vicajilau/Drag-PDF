@@ -19,11 +19,17 @@ You should have received a copy of the GNU Lesser General
 Public License along with Drag-PDF. If not, see
 <https://www.gnu.org/licenses/>.
 */
+import 'package:path/path.dart' as p;
+
 /// A file in the input list.
 class SelectedFile {
   /// Identifies this entry, so the same file can be added more than once.
   final int id;
   final String path;
 
-  const SelectedFile({required this.id, required this.path});
+  /// Name to show. On web it cannot be taken from the path, a `blob:` URL.
+  final String name;
+
+  SelectedFile({required this.id, required this.path, String? name})
+    : name = name ?? p.basename(path);
 }

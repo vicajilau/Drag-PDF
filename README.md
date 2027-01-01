@@ -11,7 +11,7 @@ Drag PDF is an open-source app built with Flutter to combine documents and image
 - **Add files your way:** from your device, from the gallery, with the document scanner (Android and iOS) or by dragging and dropping them (desktop and web).
 - **Reorder** the files before creating the PDF.
 - **Turn a PDF into images**, one per page.
-- **Open and save** the result.
+- **Share, save and open** the result, and find it again among the recent ones.
 - **Private:** your files are processed on your device.
 
 ## Installation

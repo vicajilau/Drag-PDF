@@ -56,6 +56,7 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
 
   /// Files that have arrived while a PDF was being created.
   final List<String> _waiting = [];
+  final Map<String, String> _waitingNames = {};
 
   @override
   void initState() {
@@ -103,6 +104,11 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     if (_viewModel.outputFiles.isNotEmpty) {
       return ResultView(
         outputs: _viewModel.outputFiles,
+        isImages: _viewModel.outputsAreImages,
+        // On web the file has no name of its own.
+        name: PlatformDetail.isWeb
+            ? _viewModel.outputName
+            : p.basenameWithoutExtension(_viewModel.outputFiles.first),
         onBack: () async {
           await _applyName();
           _viewModel.clearOutputs();
@@ -312,18 +318,30 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     return paths == null ? [] : _viewModel.addFiles(paths);
   });
 
-  Future<void> _addDroppedFiles(List<DropItem> files) =>
-      _receive(files.map((file) => file.path).toList());
+  Future<void> _addDroppedFiles(List<DropItem> files) => _receive(
+    files.map((file) => file.path).toList(),
+    names: {for (final file in files) file.path: file.name},
+  );
 
   /// Adds files that come from outside and tells what has been done with them.
-  Future<void> _receive(List<String> paths) async {
-    if (_creating) return _waiting.addAll(paths);
-    final incoming = await _viewModel.addIncomingFiles(paths);
+  Future<void> _receive(
+    List<String> paths, {
+    Map<String, String> names = const {},
+  }) async {
+    if (_creating) {
+      _waiting.addAll(paths);
+      _waitingNames.addAll(names);
+      return;
+    }
+    final incoming = await _viewModel.addIncomingFiles(paths, names: names);
     if (!mounted) return;
-    if (incoming.added.isEmpty) return _showSkippedFiles(incoming.rejected);
+    if (incoming.added.isEmpty) {
+      _showSkippedFiles(incoming.rejected, names);
+      return;
+    }
     if (!incoming.startedNew) _revealLastFiles();
     if (incoming.rejected.isNotEmpty) {
-      _showSkippedFiles(incoming.rejected);
+      _showSkippedFiles(incoming.rejected, names);
     } else if (incoming.previous.isNotEmpty) {
       _announce(incoming, startedNew: incoming.startedNew);
     }
@@ -364,16 +382,21 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     });
   }
 
-  void _showSkippedFiles(List<String> paths) {
+  void _showSkippedFiles(
+    List<String> paths, [
+    Map<String, String> knownNames = const {},
+  ]) {
     if (paths.isEmpty || !mounted) return;
-    final names = paths.map(p.basename).join(', ');
+    final names = paths
+        .map((path) => knownNames[path] ?? p.basename(path))
+        .join(', ');
     _showSnackbar(
       AppLocalizations.of(context).unsupported_files_message(names),
     );
   }
 
   void _removeFile(int index) {
-    final name = p.basename(_viewModel.selectedFiles[index]);
+    final name = _viewModel.files[index].name;
     final restore = _viewModel.removeFileAt(index);
     final l10n = AppLocalizations.of(context);
     _showSnackbar(
@@ -427,8 +450,10 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     setState(() => _creating = false);
     if (_waiting.isNotEmpty) {
       final paths = List.of(_waiting);
+      final names = Map.of(_waitingNames);
       _waiting.clear();
-      await _receive(paths);
+      _waitingNames.clear();
+      await _receive(paths, names: names);
     }
   }
 
@@ -479,7 +504,9 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     try {
       final outputPath = await FilePicker.saveFile(
         fileName: PlatformDetail.isWeb
-            ? '${_viewModel.outputName}${filePath.endsWith('.png') ? '_$index.png' : '.pdf'}'
+            ? _viewModel.outputsAreImages
+                  ? '${_viewModel.outputName}_${index + 1}.png'
+                  : '${_viewModel.outputName}.pdf'
             : p.basename(filePath),
         bytes: await XFile(filePath).readAsBytes(),
       );
