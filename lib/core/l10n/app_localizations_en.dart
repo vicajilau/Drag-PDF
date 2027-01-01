@@ -10,35 +10,90 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get titleAppBar => 'Drag PDF';
+  String get restart_app_tooltip => 'Start over';
 
   @override
-  String success_snackbar_single_file(Object path) {
-    return 'File generated successfully: ($path)';
+  String get add_new_files_tooltip => 'Add files';
+
+  @override
+  String get order_title => 'Order the pages';
+
+  @override
+  String get order_hint => 'Press and hold one to move it';
+
+  @override
+  String get order_hint_desktop => 'Drag them to move them';
+
+  @override
+  String get empty_title => 'Put your papers together in a PDF';
+
+  @override
+  String get empty_subtitle => 'Photos, scans and PDFs, in the order you want.';
+
+  @override
+  String get empty_subtitle_desktop =>
+      'Drop PDFs and images here, in the order you want.';
+
+  @override
+  String get drop_title => 'Drop them here';
+
+  @override
+  String get scan_button => 'Scan document';
+
+  @override
+  String get photos_button => 'Photos';
+
+  @override
+  String get files_button => 'Files';
+
+  @override
+  String create_pdf_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Create PDF with $count files',
+      one: 'Create PDF with 1 file',
+    );
+    return '$_temp0';
   }
 
   @override
-  String success_snackbar_multiple_files(Object number) {
-    return '($number) files generated successfully!';
+  String get create_images_from_pdf_button => 'Turn into images';
+
+  @override
+  String get done_title => 'Done!';
+
+  @override
+  String get file_name_label => 'File name';
+
+  @override
+  String get share_button => 'Share';
+
+  @override
+  String get save_button => 'Save';
+
+  @override
+  String get open_button => 'Open';
+
+  @override
+  String get back_button => 'Back';
+
+  @override
+  String get new_button => 'New';
+
+  @override
+  String remove_file_tooltip(String name) {
+    return 'Remove $name';
   }
 
   @override
-  String get output_files_title => 'OUTPUT FILES';
+  String get move_earlier => 'Move earlier';
 
   @override
-  String get input_files_title => 'INPUT FILES';
+  String get move_later => 'Move later';
 
   @override
-  String get restart_app_tooltip => 'Restart app';
-
-  @override
-  String get add_new_files_tooltip => 'Add new files';
-
-  @override
-  String get loading_size_message => 'Loading size...';
-
-  @override
-  String get unknown_size_message => 'Unknown Size';
+  String get undo_button => 'Undo';
 
   @override
   String file_removed_message(Object path) {
@@ -46,51 +101,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get create_pdf_button => 'Create PDF';
-
-  @override
-  String get create_images_from_pdf_button => 'Create images from PDF';
-
-  @override
-  String get snackbar_app_restart => 'App restarted successfully!';
-
-  @override
-  String get snackbar_copy_output_to_clipboard =>
-      'Output path copied to clipboard';
-
-  @override
   String failed_open_file(Object error) {
     return 'Failed to open file. Error: ($error).';
   }
-
-  @override
-  String get select_files_title_dialog => 'Select Files';
-
-  @override
-  String get select_files_content_dialog =>
-      'Choose how you want to add the files';
-
-  @override
-  String get select_from_device_button => 'Select from Device';
-
-  @override
-  String get select_from_scanner_button => 'Select from Scanner';
-
-  @override
-  String get select_from_gallery_button => 'Select from Gallery';
-
-  @override
-  String get cancel_button => 'Cancel';
-
-  @override
-  String get select_file_type_title_dialog =>
-      'What type of file do you want to load?';
-
-  @override
-  String get images_button => 'Images';
-
-  @override
-  String get save_file_tooltip => 'Save file';
 
   @override
   String get success_save_file => 'File saved successfully!';

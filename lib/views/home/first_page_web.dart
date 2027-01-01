@@ -20,27 +20,24 @@ Public License along with Drag-PDF. If not, see
 <https://www.gnu.org/licenses/>.
 */
 import 'package:material_ui/material_ui.dart';
+import 'package:pdf_combiner/pdf_combiner.dart';
 
-@immutable
-class ActionButton extends StatelessWidget {
-  const ActionButton({super.key, this.onPressed, required this.icon});
+import 'pdf_preview.dart';
 
-  final VoidCallback? onPressed;
-  final Widget icon;
+final _cache = <String, Future<ImageProvider>>{};
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      color: theme.colorScheme.secondary,
-      elevation: 4,
-      child: IconButton(
-        onPressed: onPressed,
-        icon: icon,
-        color: theme.colorScheme.onSecondary,
-      ),
-    );
-  }
+/// Renders the first page of the PDF at [path], a blob URL that never changes.
+Future<ImageProvider> firstPage(String path) =>
+    _cache[path] ??= _render(path).onError((Object error, stack) {
+      _cache.remove(path);
+      Error.throwWithStackTrace(error, stack);
+    });
+
+Future<ImageProvider> _render(String path) async {
+  final images = await PdfCombiner.createImagesFromPDF(
+    input: MergeInput.path(path),
+    outputDirPath: '',
+    config: thumbnailConfig,
+  );
+  return NetworkImage(images.first);
 }

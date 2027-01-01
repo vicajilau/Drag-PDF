@@ -10,35 +10,91 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get titleAppBar => 'Drag PDF';
+  String get restart_app_tooltip => 'Empezar de nuevo';
 
   @override
-  String success_snackbar_single_file(Object path) {
-    return 'Fichero generado con éxito: ($path)';
+  String get add_new_files_tooltip => 'Añadir ficheros';
+
+  @override
+  String get order_title => 'Ordena las páginas';
+
+  @override
+  String get order_hint => 'Mantén pulsada una para moverla';
+
+  @override
+  String get order_hint_desktop => 'Arrástralas para moverlas';
+
+  @override
+  String get empty_title => 'Junta tus papeles en un PDF';
+
+  @override
+  String get empty_subtitle =>
+      'Fotos, escaneos y PDF, en el orden que quieras.';
+
+  @override
+  String get empty_subtitle_desktop =>
+      'Suelta aquí PDF e imágenes, en el orden que quieras.';
+
+  @override
+  String get drop_title => 'Suéltalos aquí';
+
+  @override
+  String get scan_button => 'Escanear documento';
+
+  @override
+  String get photos_button => 'Fotos';
+
+  @override
+  String get files_button => 'Ficheros';
+
+  @override
+  String create_pdf_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Crear PDF con $count ficheros',
+      one: 'Crear PDF con 1 fichero',
+    );
+    return '$_temp0';
   }
 
   @override
-  String success_snackbar_multiple_files(Object number) {
-    return '¡($number) ficheros generados con éxito!';
+  String get create_images_from_pdf_button => 'Convertir en imágenes';
+
+  @override
+  String get done_title => '¡Listo!';
+
+  @override
+  String get file_name_label => 'Nombre del fichero';
+
+  @override
+  String get share_button => 'Compartir';
+
+  @override
+  String get save_button => 'Guardar';
+
+  @override
+  String get open_button => 'Abrir';
+
+  @override
+  String get back_button => 'Volver';
+
+  @override
+  String get new_button => 'Nuevo';
+
+  @override
+  String remove_file_tooltip(String name) {
+    return 'Quitar $name';
   }
 
   @override
-  String get output_files_title => 'Ficheros de Salida';
+  String get move_earlier => 'Mover antes';
 
   @override
-  String get input_files_title => 'Ficheros de Entrada';
+  String get move_later => 'Mover después';
 
   @override
-  String get restart_app_tooltip => 'Reiniciar app';
-
-  @override
-  String get add_new_files_tooltip => 'Añadir nuevos ficheros';
-
-  @override
-  String get loading_size_message => 'Cargando tamaño...';
-
-  @override
-  String get unknown_size_message => 'Tamaño desconocido';
+  String get undo_button => 'Deshacer';
 
   @override
   String file_removed_message(Object path) {
@@ -46,51 +102,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get create_pdf_button => 'Crear PDF';
-
-  @override
-  String get create_images_from_pdf_button => 'Crear imágenes desde PDF';
-
-  @override
-  String get snackbar_app_restart => 'App reiniciada con éxito!';
-
-  @override
-  String get snackbar_copy_output_to_clipboard =>
-      'Ruta de salida copiada al portapapeles';
-
-  @override
   String failed_open_file(Object error) {
     return 'Falló al abrir el fichero. Error: ($error).';
   }
-
-  @override
-  String get select_files_title_dialog => 'Selecciona ficheros';
-
-  @override
-  String get select_files_content_dialog =>
-      'Elige cómo quieres añadir los ficheros';
-
-  @override
-  String get select_from_device_button => 'Seleccionar desde el dispositivo';
-
-  @override
-  String get select_from_scanner_button => 'Seleccionar desde el escáner';
-
-  @override
-  String get select_from_gallery_button => 'Seleccionar desde la galeria';
-
-  @override
-  String get cancel_button => 'Cancelar';
-
-  @override
-  String get select_file_type_title_dialog =>
-      '¿Qué tipo de fichero quieres cargar?';
-
-  @override
-  String get images_button => 'Imágenes';
-
-  @override
-  String get save_file_tooltip => 'Guardar fichero';
 
   @override
   String get success_save_file => '¡Fichero guardado con éxito!';

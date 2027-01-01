@@ -45,12 +45,12 @@ dependencies:
   path: ^1.9.1
   open_file: ^4.0.0
   platform_detail: ^5.5.0
-  pdf_combiner: ^6.3.0
+  pdf_combiner: ^7.0.0
   cunning_document_scanner: ^3.1.0
-  lottie: ^3.8.2
   material_ui: ^1.14.0
 
   intl: any
+  share_plus: ^13.3.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -78,8 +78,14 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/
-    - assets/files/
-    - assets/animations/
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

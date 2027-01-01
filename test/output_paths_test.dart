@@ -40,4 +40,15 @@ void main() {
     File(next()).createSync();
     expect(p.basename(next()), 'combined_output (2).pdf');
   });
+
+  group('sanitizeFileName', () {
+    test('removes what a file name cannot have', () {
+      expect(sanitizeFileName('  ../My: report?.PDF '), 'My report');
+      expect(sanitizeFileName('a' * 100), hasLength(80));
+    });
+
+    test('returns null when nothing is left', () {
+      expect(sanitizeFileName(' /.pdf'), isNull);
+    });
+  });
 }

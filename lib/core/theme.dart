@@ -1,5 +1,5 @@
 /*
-Copyright 2022-2026 Victor Carreras
+Copyright 2022-2025 Victor Carreras
 
 This file is part of Drag-PDF.
 
@@ -21,208 +21,95 @@ Public License along with Drag-PDF. If not, see
 */
 import 'package:material_ui/material_ui.dart';
 
+/// Colors of the app: a cobalt desk with paper on it.
+class AppColors {
+  static const cobalt = Color(0xFF2D3A8C);
+  static const night = Color(0xFF131838);
+  static const yellow = Color(0xFFFFD23F);
+  static const ink = Color(0xFF141B45);
+  static const inkMuted = Color(0xFF4A5173);
+  static const mist = Color(0xFFD5DAF7);
+  static const paper = Colors.white;
+  static const wash = Color(0xFFEEF0FB);
+}
+
 class AppTheme {
-  static const Color lightPrimary = Color(0xFF4F46E5); // Indigo 600
-  static const Color lightSecondary = Color(0xFF0EA5E9); // Sky 500
-  static const Color lightBackground = Color(0xFFF8FAFC); // Slate 50
-  static const Color lightSurface = Colors.white;
-  static const Color lightBorder = Color(0xFFE2E8F0); // Slate 200
+  static const headingFont = 'SpaceGrotesk';
 
-  static const Color darkPrimary = Color(0xFF818CF8); // Indigo 400
-  static const Color darkSecondary = Color(0xFF38BDF8); // Sky 400
-  static const Color darkBackground = Color(0xFF090D16); // Deep space slate
-  static const Color darkSurface = Color(0xFF111827); // Slate 900
-  static const Color darkBorder = Color(0xFF1F2937); // Slate 800
+  static final ThemeData lightTheme = _theme(AppColors.cobalt);
+  static final ThemeData darkTheme = _theme(AppColors.night);
 
-  static const Color errorColor = Color(0xFFEF4444); // Red 500
+  static ThemeData _theme(Color background) {
+    const pill = StadiumBorder();
+    const buttonText = TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    );
+    const heading = TextStyle(
+      fontFamily: headingFont,
+      fontWeight: FontWeight.w700,
+      color: Colors.white,
+      letterSpacing: -0.6,
+    );
 
-  static final ThemeData lightTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.light,
-    primaryColor: lightPrimary,
-    scaffoldBackgroundColor: lightBackground,
-    colorScheme: const ColorScheme.light(
-      primary: lightPrimary,
-      secondary: lightSecondary,
-      surface: lightSurface,
-      error: errorColor,
-      onPrimary: Colors.white,
-      onSecondary: Colors.white,
-    ),
-    appBarTheme: const AppBarTheme(
-      centerTitle: true,
-      backgroundColor: lightSurface,
-      foregroundColor: Color(0xFF0F172A),
-      elevation: 0.0,
-      scrolledUnderElevation: 1.0,
-      titleTextStyle: TextStyle(
-        color: Color(0xFF0F172A),
-        fontSize: 18.0,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.5,
+    return ThemeData(
+      brightness: Brightness.dark,
+      fontFamily: 'Inter',
+      scaffoldBackgroundColor: background,
+      colorScheme: const ColorScheme.dark(
+        primary: AppColors.yellow,
+        onPrimary: AppColors.ink,
+        surface: AppColors.paper,
+        onSurface: AppColors.ink,
       ),
-    ),
-    cardTheme: CardThemeData(
-      elevation: 0.0,
-      color: lightSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(16.0)),
-        side: BorderSide(color: lightBorder, width: 1.0),
+      textTheme: TextTheme(
+        headlineLarge: heading.copyWith(fontSize: 36, height: 1.1),
+        headlineMedium: heading.copyWith(fontSize: 30, height: 1.15),
+        titleLarge: heading.copyWith(fontSize: 22),
+        bodyLarge: const TextStyle(fontSize: 16, color: AppColors.mist),
+        bodyMedium: const TextStyle(fontSize: 14, color: AppColors.mist),
       ),
-      margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 16.0),
-    ),
-    dividerTheme: const DividerThemeData(
-      color: lightBorder,
-      thickness: 1.0,
-      space: 1.0,
-    ),
-    textTheme: const TextTheme(
-      bodyLarge: TextStyle(
-        fontSize: 16.0,
-        color: Color(0xFF334155),
-        height: 1.5,
-      ),
-      bodyMedium: TextStyle(
-        fontSize: 14.0,
-        color: Color(0xFF64748B),
-        height: 1.4,
-      ),
-      headlineLarge: TextStyle(
-        fontSize: 28.0,
-        fontWeight: FontWeight.w900,
-        color: Color(0xFF0F172A),
-        letterSpacing: -0.8,
-      ),
-      headlineMedium: TextStyle(
-        fontSize: 20.0,
-        fontWeight: FontWeight.w800,
-        color: Color(0xFF1E293B),
-        letterSpacing: -0.5,
-      ),
-      labelLarge: TextStyle(
-        fontSize: 14.0,
-        fontWeight: FontWeight.w700,
-        color: lightPrimary,
-      ),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        elevation: 0.0,
-        backgroundColor: lightPrimary,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 14.0),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12.0)),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.yellow,
+          foregroundColor: AppColors.ink,
+          disabledBackgroundColor: const Color(0x66FFD23F),
+          minimumSize: const Size(56, 56),
+          shape: pill,
+          textStyle: buttonText,
         ),
-        textStyle: const TextStyle(fontSize: 15.0, fontWeight: FontWeight.bold),
       ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        elevation: 0.0,
-        foregroundColor: Color(0xFF334155),
-        side: BorderSide(color: lightBorder, width: 1.5),
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 14.0),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12.0)),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          minimumSize: const Size(48, 48),
+          shape: pill,
+          textStyle: buttonText,
         ),
-        textStyle: const TextStyle(fontSize: 15.0, fontWeight: FontWeight.bold),
       ),
-    ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: AppColors.ink,
+        contentTextStyle: TextStyle(color: Colors.white),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  /// White button, for the secondary actions on the colored background.
+  static final paperButton = FilledButton.styleFrom(
+    backgroundColor: AppColors.paper,
+    foregroundColor: AppColors.ink,
   );
 
-  static final ThemeData darkTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.dark,
-    primaryColor: darkPrimary,
-    scaffoldBackgroundColor: darkBackground,
-    colorScheme: const ColorScheme.dark(
-      primary: darkPrimary,
-      secondary: darkSecondary,
-      surface: darkSurface,
-      error: errorColor,
-      onPrimary: Colors.white,
-      onSecondary: Colors.white,
-    ),
-    appBarTheme: const AppBarTheme(
-      centerTitle: true,
-      backgroundColor: darkSurface,
-      foregroundColor: Colors.white,
-      elevation: 0.0,
-      scrolledUnderElevation: 1.0,
-      titleTextStyle: TextStyle(
-        color: Colors.white,
-        fontSize: 18.0,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.5,
-      ),
-    ),
-    cardTheme: CardThemeData(
-      elevation: 0.0,
-      color: darkSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(16.0)),
-        side: BorderSide(color: darkBorder, width: 1.0),
-      ),
-      margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 16.0),
-    ),
-    dividerTheme: const DividerThemeData(
-      color: darkBorder,
-      thickness: 1.0,
-      space: 1.0,
-    ),
-    textTheme: const TextTheme(
-      bodyLarge: TextStyle(
-        fontSize: 16.0,
-        color: Color(0xFFCBD5E1),
-        height: 1.5,
-      ),
-      bodyMedium: TextStyle(
-        fontSize: 14.0,
-        color: Color(0xFF94A3B8),
-        height: 1.4,
-      ),
-      headlineLarge: TextStyle(
-        fontSize: 28.0,
-        fontWeight: FontWeight.w900,
-        color: Colors.white,
-        letterSpacing: -0.8,
-      ),
-      headlineMedium: TextStyle(
-        fontSize: 20.0,
-        fontWeight: FontWeight.w800,
-        color: Color(0xFFF1F5F9),
-        letterSpacing: -0.5,
-      ),
-      labelLarge: TextStyle(
-        fontSize: 14.0,
-        fontWeight: FontWeight.w700,
-        color: darkPrimary,
-      ),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        elevation: 0.0,
-        backgroundColor: darkPrimary,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 14.0),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12.0)),
-        ),
-        textStyle: const TextStyle(fontSize: 15.0, fontWeight: FontWeight.bold),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        elevation: 0.0,
-        foregroundColor: Color(0xFFE2E8F0),
-        side: BorderSide(color: darkBorder, width: 1.5),
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 14.0),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12.0)),
-        ),
-        textStyle: const TextStyle(fontSize: 15.0, fontWeight: FontWeight.bold),
-      ),
-    ),
+  /// Buttons placed on a white panel.
+  static final inkButton = FilledButton.styleFrom(
+    backgroundColor: AppColors.ink,
+    foregroundColor: Colors.white,
+  );
+
+  static final washButton = FilledButton.styleFrom(
+    backgroundColor: AppColors.wash,
+    foregroundColor: AppColors.ink,
   );
 }

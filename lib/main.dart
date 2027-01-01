@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/app_localizations.dart';
 
-Future<void> main() async {
+void main() {
   runApp(const MyApp());
 }
 

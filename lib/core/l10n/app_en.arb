@@ -1,33 +1,52 @@
 {
-  "titleAppBar": "Drag PDF",
-  "success_snackbar_single_file": "File generated successfully: ({path})",
-  "success_snackbar_multiple_files": "({number}) files generated successfully!",
-  "output_files_title": "OUTPUT FILES",
-  "input_files_title": "INPUT FILES",
-  "restart_app_tooltip": "Restart app",
-  "add_new_files_tooltip": "Add new files",
-  "loading_size_message": "Loading size...",
-  "unknown_size_message": "Unknown Size",
+  "restart_app_tooltip": "Start over",
+  "add_new_files_tooltip": "Add files",
+  "order_title": "Order the pages",
+  "order_hint": "Press and hold one to move it",
+  "order_hint_desktop": "Drag them to move them",
+  "empty_title": "Put your papers together in a PDF",
+  "empty_subtitle": "Photos, scans and PDFs, in the order you want.",
+  "empty_subtitle_desktop": "Drop PDFs and images here, in the order you want.",
+  "drop_title": "Drop them here",
+  "scan_button": "Scan document",
+  "photos_button": "Photos",
+  "files_button": "Files",
+  "create_pdf_button": "{count, plural, =1{Create PDF with 1 file} other{Create PDF with {count} files}}",
+  "create_images_from_pdf_button": "Turn into images",
+  "done_title": "Done!",
+  "file_name_label": "File name",
+  "share_button": "Share",
+  "save_button": "Save",
+  "open_button": "Open",
+  "back_button": "Back",
+  "new_button": "New",
+  "remove_file_tooltip": "Remove {name}",
+  "move_earlier": "Move earlier",
+  "move_later": "Move later",
+  "undo_button": "Undo",
   "file_removed_message": "File ({path}) removed.",
-  "create_pdf_button": "Create PDF",
-  "create_images_from_pdf_button": "Create images from PDF",
-  "snackbar_app_restart": "App restarted successfully!",
-  "snackbar_copy_output_to_clipboard": "Output path copied to clipboard",
   "failed_open_file": "Failed to open file. Error: ({error}).",
-  "select_files_title_dialog": "Select Files",
-  "select_files_content_dialog": "Choose how you want to add the files",
-  "select_from_device_button": "Select from Device",
-  "select_from_scanner_button": "Select from Scanner",
-  "select_from_gallery_button": "Select from Gallery",
-  "cancel_button": "Cancel",
-  "select_file_type_title_dialog": "What type of file do you want to load?",
-  "images_button": "Images",
-  "save_file_tooltip": "Save file",
   "success_save_file": "File saved successfully!",
   "unsupported_files_message": "Unsupported files were skipped: ({names}). Only PDF, PNG, JPG and HEIC can be added.",
+  "@create_pdf_button": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@remove_file_tooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@unsupported_files_message": {
     "placeholders": {
-      "names": { "type": "String" }
+      "names": {
+        "type": "String"
+      }
     }
   }
 }

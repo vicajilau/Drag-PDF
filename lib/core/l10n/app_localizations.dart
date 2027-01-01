@@ -95,59 +95,155 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
-  /// No description provided for @titleAppBar.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag PDF'**
-  String get titleAppBar;
-
-  /// No description provided for @success_snackbar_single_file.
-  ///
-  /// In en, this message translates to:
-  /// **'File generated successfully: ({path})'**
-  String success_snackbar_single_file(Object path);
-
-  /// No description provided for @success_snackbar_multiple_files.
-  ///
-  /// In en, this message translates to:
-  /// **'({number}) files generated successfully!'**
-  String success_snackbar_multiple_files(Object number);
-
-  /// No description provided for @output_files_title.
-  ///
-  /// In en, this message translates to:
-  /// **'OUTPUT FILES'**
-  String get output_files_title;
-
-  /// No description provided for @input_files_title.
-  ///
-  /// In en, this message translates to:
-  /// **'INPUT FILES'**
-  String get input_files_title;
-
   /// No description provided for @restart_app_tooltip.
   ///
   /// In en, this message translates to:
-  /// **'Restart app'**
+  /// **'Start over'**
   String get restart_app_tooltip;
 
   /// No description provided for @add_new_files_tooltip.
   ///
   /// In en, this message translates to:
-  /// **'Add new files'**
+  /// **'Add files'**
   String get add_new_files_tooltip;
 
-  /// No description provided for @loading_size_message.
+  /// No description provided for @order_title.
   ///
   /// In en, this message translates to:
-  /// **'Loading size...'**
-  String get loading_size_message;
+  /// **'Order the pages'**
+  String get order_title;
 
-  /// No description provided for @unknown_size_message.
+  /// No description provided for @order_hint.
   ///
   /// In en, this message translates to:
-  /// **'Unknown Size'**
-  String get unknown_size_message;
+  /// **'Press and hold one to move it'**
+  String get order_hint;
+
+  /// No description provided for @order_hint_desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag them to move them'**
+  String get order_hint_desktop;
+
+  /// No description provided for @empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your papers together in a PDF'**
+  String get empty_title;
+
+  /// No description provided for @empty_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, scans and PDFs, in the order you want.'**
+  String get empty_subtitle;
+
+  /// No description provided for @empty_subtitle_desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop PDFs and images here, in the order you want.'**
+  String get empty_subtitle_desktop;
+
+  /// No description provided for @drop_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop them here'**
+  String get drop_title;
+
+  /// No description provided for @scan_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan document'**
+  String get scan_button;
+
+  /// No description provided for @photos_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get photos_button;
+
+  /// No description provided for @files_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get files_button;
+
+  /// No description provided for @create_pdf_button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Create PDF with 1 file} other{Create PDF with {count} files}}'**
+  String create_pdf_button(int count);
+
+  /// No description provided for @create_images_from_pdf_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn into images'**
+  String get create_images_from_pdf_button;
+
+  /// No description provided for @done_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Done!'**
+  String get done_title;
+
+  /// No description provided for @file_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get file_name_label;
+
+  /// No description provided for @share_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share_button;
+
+  /// No description provided for @save_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save_button;
+
+  /// No description provided for @open_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get open_button;
+
+  /// No description provided for @back_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back_button;
+
+  /// No description provided for @new_button.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get new_button;
+
+  /// No description provided for @remove_file_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String remove_file_tooltip(String name);
+
+  /// No description provided for @move_earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get move_earlier;
+
+  /// No description provided for @move_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get move_later;
+
+  /// No description provided for @undo_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo_button;
 
   /// No description provided for @file_removed_message.
   ///
@@ -155,89 +251,11 @@ abstract class AppLocalizations {
   /// **'File ({path}) removed.'**
   String file_removed_message(Object path);
 
-  /// No description provided for @create_pdf_button.
-  ///
-  /// In en, this message translates to:
-  /// **'Create PDF'**
-  String get create_pdf_button;
-
-  /// No description provided for @create_images_from_pdf_button.
-  ///
-  /// In en, this message translates to:
-  /// **'Create images from PDF'**
-  String get create_images_from_pdf_button;
-
-  /// No description provided for @snackbar_app_restart.
-  ///
-  /// In en, this message translates to:
-  /// **'App restarted successfully!'**
-  String get snackbar_app_restart;
-
-  /// No description provided for @snackbar_copy_output_to_clipboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Output path copied to clipboard'**
-  String get snackbar_copy_output_to_clipboard;
-
   /// No description provided for @failed_open_file.
   ///
   /// In en, this message translates to:
   /// **'Failed to open file. Error: ({error}).'**
   String failed_open_file(Object error);
-
-  /// No description provided for @select_files_title_dialog.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Files'**
-  String get select_files_title_dialog;
-
-  /// No description provided for @select_files_content_dialog.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose how you want to add the files'**
-  String get select_files_content_dialog;
-
-  /// No description provided for @select_from_device_button.
-  ///
-  /// In en, this message translates to:
-  /// **'Select from Device'**
-  String get select_from_device_button;
-
-  /// No description provided for @select_from_scanner_button.
-  ///
-  /// In en, this message translates to:
-  /// **'Select from Scanner'**
-  String get select_from_scanner_button;
-
-  /// No description provided for @select_from_gallery_button.
-  ///
-  /// In en, this message translates to:
-  /// **'Select from Gallery'**
-  String get select_from_gallery_button;
-
-  /// No description provided for @cancel_button.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get cancel_button;
-
-  /// No description provided for @select_file_type_title_dialog.
-  ///
-  /// In en, this message translates to:
-  /// **'What type of file do you want to load?'**
-  String get select_file_type_title_dialog;
-
-  /// No description provided for @images_button.
-  ///
-  /// In en, this message translates to:
-  /// **'Images'**
-  String get images_button;
-
-  /// No description provided for @save_file_tooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Save file'**
-  String get save_file_tooltip;
 
   /// No description provided for @success_save_file.
   ///

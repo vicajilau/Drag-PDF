@@ -70,6 +70,16 @@ void main() {
       },
     );
 
+    test('a removed file can be put back where it was', () async {
+      await viewModel.addFiles(['a.pdf', 'b.pdf', 'c.pdf']);
+
+      final restore = viewModel.removeFileAt(1);
+      restore();
+      restore();
+
+      expect(viewModel.selectedFiles, ['a.pdf', 'b.pdf', 'c.pdf']);
+    });
+
     test('removeFileAt should remove file and notify listeners', () async {
       final file1 = _FakePlatformFile('path/to/file1.pdf');
       final file2 = _FakePlatformFile('path/to/file2.png');
