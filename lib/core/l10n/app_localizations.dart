@@ -245,6 +245,60 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get undo_button;
 
+  /// No description provided for @files_added_message.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file added} other{{count} files added}}'**
+  String files_added_message(int count);
+
+  /// No description provided for @new_pdf_message.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{New PDF with 1 file} other{New PDF with {count} files}}'**
+  String new_pdf_message(int count);
+
+  /// No description provided for @new_pdf_button.
+  ///
+  /// In en, this message translates to:
+  /// **'New PDF'**
+  String get new_pdf_button;
+
+  /// No description provided for @add_to_previous_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to previous'**
+  String get add_to_previous_button;
+
+  /// No description provided for @recent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get recent_title;
+
+  /// No description provided for @images_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image} other{{count} images}}'**
+  String images_count(int count);
+
+  /// No description provided for @delete_file_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String delete_file_tooltip(String name);
+
+  /// No description provided for @delete_pdf_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This cannot be undone.'**
+  String delete_pdf_question(String name);
+
+  /// No description provided for @delete_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete_button;
+
   /// No description provided for @file_removed_message.
   ///
   /// In en, this message translates to:

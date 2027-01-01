@@ -21,16 +21,41 @@ Public License along with Drag-PDF. If not, see
 */
 import 'dart:io';
 
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf_combiner/pdf_combiner.dart';
 import 'package:platform_detail/platform_detail.dart';
 
 import '../document_utils/output_paths.dart';
+import '../document_utils/recent_items.dart';
 import '../document_utils/supported_files.dart';
 import '../models/selected_file.dart';
+
+/// What has been done with files that arrived from outside the app.
+class IncomingFiles {
+  /// Paths skipped because their type is not supported.
+  final List<String> rejected;
+
+  /// The files that have been added.
+  final List<SelectedFile> added;
+
+  /// The files that were there before, and the name of their PDF.
+  final List<SelectedFile> previous;
+  final String previousName;
+
+  /// Whether the previous files were left out, as their PDF was already made.
+  final bool startedNew;
+
+  const IncomingFiles({
+    required this.rejected,
+    required this.added,
+    required this.previous,
+    required this.previousName,
+    required this.startedNew,
+  });
+}
 
 class PdfCombinerViewModel extends ChangeNotifier {
   final Future<bool> Function(String path) _isSupported;
@@ -41,7 +66,52 @@ class PdfCombinerViewModel extends ChangeNotifier {
 
   static const defaultOutputName = 'Drag PDF';
 
-  PdfCombinerViewModel({this._isSupported = isSupportedFile});
+  late final RecentItems _recentStore;
+  List<RecentItem> _recents = const [];
+
+  PdfCombinerViewModel({
+    this._isSupported = isSupportedFile,
+    RecentItems? recentItems,
+  }) {
+    _recentStore =
+        recentItems ??
+        RecentItems(
+          pdfDirectory: _getOutputDirectory,
+          indexDirectory: getApplicationSupportDirectory,
+        );
+  }
+
+  /// What has been created before, the newest first.
+  List<RecentItem> get recents => _recents;
+
+  Future<void> loadRecents() async {
+    _recents = await _recentStore.load();
+    notifyListeners();
+  }
+
+  /// Shows something created before as if it had just been created.
+  void openRecent(RecentItem item) {
+    _outputName = p.basenameWithoutExtension(item.path);
+    _outputFiles
+      ..clear()
+      ..addAll(item.files);
+    notifyListeners();
+  }
+
+  Future<void> deleteRecent(String path) async {
+    await _recentStore.delete(path);
+    await loadRecents();
+  }
+
+  Future<void> _remember(String path, {String? replacing}) async {
+    // Not being able to list it must not look like it has not been created.
+    try {
+      await _recentStore.add(path, replacing: replacing);
+      await loadRecents();
+    } catch (e) {
+      debugPrint('Could not update the recent items: $e');
+    }
+  }
 
   List<SelectedFile> get files => List.unmodifiable(_files);
   List<String> get selectedFiles =>
@@ -72,11 +142,13 @@ class PdfCombinerViewModel extends ChangeNotifier {
     await file.rename(path);
     _outputFiles.first = path;
     notifyListeners();
+    await _remember(path, replacing: file.path);
   }
 
   /// Forgets what has been created, keeping the selected files.
   void clearOutputs() {
     _outputFiles.clear();
+    if (_files.isEmpty) _outputName = defaultOutputName;
     notifyListeners();
   }
 
@@ -93,12 +165,6 @@ class PdfCombinerViewModel extends ChangeNotifier {
   /// Returns the paths that were skipped because their type is not supported.
   Future<List<String>> prepareFiles(List<PlatformFile> files) =>
       addFiles(files.map((file) => file.path).nonNulls.toList());
-
-  /// Adds the files dropped by the user.
-  ///
-  /// Returns the paths that were skipped because their type is not supported.
-  Future<List<String>> addFilesDragAndDrop(List<DropItem> files) =>
-      addFiles(files.map((file) => file.path).toList());
 
   /// Adds the files located at [paths] to the selection.
   ///
@@ -117,6 +183,52 @@ class PdfCombinerViewModel extends ChangeNotifier {
       notifyListeners();
     }
     return rejected;
+  }
+
+  /// Adds files that another app has shared or that have been dropped.
+  ///
+  /// Once a PDF has been created it is considered finished, so they start a new
+  /// one. Otherwise they join the ones being edited.
+  Future<IncomingFiles> addIncomingFiles(List<String> paths) async {
+    final supported = <String>[];
+    final rejected = <String>[];
+    for (final path in paths) {
+      (await _isSupported(path) ? supported : rejected).add(path);
+    }
+    final incoming = IncomingFiles(
+      rejected: rejected,
+      added: [
+        for (final path in supported) SelectedFile(id: _nextId++, path: path),
+      ],
+      previous: List.of(_files),
+      previousName: _outputName,
+      startedNew: _outputFiles.isNotEmpty,
+    );
+    if (incoming.added.isNotEmpty) {
+      _files.addAll(incoming.added);
+      _outputFiles.clear();
+      if (incoming.startedNew) startNewWith(incoming);
+      notifyListeners();
+    }
+    return incoming;
+  }
+
+  /// Keeps only the files that have just arrived, for a new PDF.
+  void startNewWith(IncomingFiles incoming) {
+    _files.removeWhere((file) => !incoming.added.contains(file));
+    _outputName = defaultOutputName;
+    notifyListeners();
+  }
+
+  /// Brings back the files that were there before the ones that have arrived.
+  void addToPrevious(IncomingFiles incoming) {
+    _files.insertAll(
+      0,
+      incoming.previous.where((file) => !_files.contains(file)),
+    );
+    _outputName = incoming.previousName;
+    _outputFiles.clear();
+    notifyListeners();
   }
 
   /// Checks if the collection is empty.
@@ -147,6 +259,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
     _outputFiles.clear();
     _outputFiles.add(result);
     notifyListeners();
+    await _remember(result);
     return result;
   }
 
@@ -161,6 +274,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
     _outputFiles.clear();
     _outputFiles.add(result);
     notifyListeners();
+    await _remember(result);
     return result;
   }
 
@@ -175,6 +289,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
     _outputFiles.clear();
     _outputFiles.add(result);
     notifyListeners();
+    await _remember(result);
     return result;
   }
 
@@ -189,6 +304,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
     _outputFiles.clear();
     _outputFiles.addAll(results);
     notifyListeners();
+    if (outputDirPath.isNotEmpty) await _remember(outputDirPath);
     return results;
   }
 
@@ -203,7 +319,11 @@ class PdfCombinerViewModel extends ChangeNotifier {
   Future<String> _newImagesDirectory() async {
     final directory = await _getOutputDirectory();
     if (directory == null) return ''; // Web
-    final images = Directory(availablePath(directory.path, 'pdf_images'));
+    // Named after the PDF, to recognize it among the recent ones.
+    final name = p.basenameWithoutExtension(_files.first.path);
+    final images = Directory(
+      availablePath(directory.path, sanitizeFileName(name) ?? 'pdf_images'),
+    );
     await images.create(recursive: true);
     return images.path;
   }

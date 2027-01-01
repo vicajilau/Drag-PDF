@@ -70,6 +70,18 @@ void main() {
       },
     );
 
+    test('incoming files join the ones being edited', () async {
+      await viewModel.addFiles(['a.pdf']);
+
+      final incoming = await viewModel.addIncomingFiles(['b.pdf']);
+
+      expect(viewModel.selectedFiles, ['a.pdf', 'b.pdf']);
+      viewModel.startNewWith(incoming);
+      expect(viewModel.selectedFiles, ['b.pdf']);
+      viewModel.addToPrevious(incoming);
+      expect(viewModel.selectedFiles, ['a.pdf', 'b.pdf']);
+    });
+
     test('a removed file can be put back where it was', () async {
       await viewModel.addFiles(['a.pdf', 'b.pdf', 'c.pdf']);
 

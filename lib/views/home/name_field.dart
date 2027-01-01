@@ -59,6 +59,7 @@ class _NameFieldState extends State<NameField> {
         controller: _controller,
         onSubmitted: widget.onSubmitted,
         textInputAction: TextInputAction.done,
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         style: const TextStyle(
           color: AppColors.ink,
           fontWeight: FontWeight.w600,

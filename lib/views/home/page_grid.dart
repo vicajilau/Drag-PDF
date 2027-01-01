@@ -36,6 +36,7 @@ class PageGrid extends StatefulWidget {
   final void Function(int index) onRemove;
   final void Function(int index) onOpen;
   final VoidCallback? onAdd;
+  final ScrollController? controller;
 
   const PageGrid({
     super.key,
@@ -44,6 +45,7 @@ class PageGrid extends StatefulWidget {
     required this.onRemove,
     required this.onOpen,
     required this.onAdd,
+    this.controller,
   });
 
   @override
@@ -144,6 +146,7 @@ class _PageGridState extends State<PageGrid> {
 
   Widget _grid(BuildContext context) {
     return GridView.builder(
+      controller: widget.controller,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 200,

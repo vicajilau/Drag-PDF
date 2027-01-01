@@ -1,5 +1,5 @@
 /*
-Copyright 2022-2025 Victor Carreras
+Copyright 2022-2027 Victor Carreras
 
 This file is part of Drag-PDF.
 
@@ -21,6 +21,40 @@ Public License along with Drag-PDF. If not, see
 */
 package es.victorcarreras.drag_pdf
 
+import android.content.Intent
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+/** Hands to Dart the files that [ShareActivity] receives. */
+class MainActivity : FlutterActivity() {
+    private var channel: MethodChannel? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        channel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "es.victorcarreras.drag_pdf/shared_files"
+        ).apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "takeSharedFiles") {
+                    result.success(SharedFiles.take())
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // The copies of previous sessions are not listed anymore.
+        if (savedInstanceState == null) SharedFiles.deleteOld(this)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        channel?.invokeMethod("filesShared", null)
+    }
+}
