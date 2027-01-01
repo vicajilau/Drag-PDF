@@ -34,18 +34,24 @@ class EmptyView extends StatelessWidget {
   final VoidCallback? onPickFiles;
   final VoidCallback? onScan;
 
+  /// Shown below the ways of adding files.
+  final Widget? footer;
+
   const EmptyView({
     super.key,
     required this.isDragging,
     required this.onPickGallery,
     required this.onPickFiles,
     required this.onScan,
+    this.footer,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    // With something to show below, the welcome takes less room.
+    final isCompact = footer != null;
 
     final actions = PlatformDetail.isMobile
         ? Column(
@@ -99,15 +105,21 @@ class EmptyView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AnimatedScale(
-                      scale: isDragging ? 1.1 : 1,
-                      duration: const Duration(milliseconds: 200),
-                      child: const _PaperStack(),
-                    ),
-                    const SizedBox(height: 32),
+                    if (!isCompact) ...[
+                      AnimatedScale(
+                        scale: isDragging ? 1.1 : 1,
+                        duration: const Duration(milliseconds: 200),
+                        child: const _PaperStack(),
+                      ),
+                      const SizedBox(height: 32),
+                    ],
                     Text(
                       isDragging ? l10n.drop_title : l10n.empty_title,
-                      style: theme.textTheme.headlineLarge,
+                      style: isCompact
+                          ? theme.textTheme.headlineMedium?.copyWith(
+                              fontSize: 26,
+                            )
+                          : theme.textTheme.headlineLarge,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 14),
@@ -118,8 +130,12 @@ class EmptyView extends StatelessWidget {
                       style: theme.textTheme.bodyLarge,
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 40),
+                    SizedBox(height: isCompact ? 24 : 40),
                     actions,
+                    if (footer != null) ...[
+                      const SizedBox(height: 32),
+                      footer!,
+                    ],
                   ],
                 ),
               ),

@@ -29,11 +29,13 @@ import 'package:share_plus/share_plus.dart';
 
 import '../core/l10n/app_localizations.dart';
 import '../core/theme.dart';
+import '../document_utils/shared_files.dart';
 import '../document_utils/scan_document.dart';
 import '../view_models/pdf_combiner_view_model.dart';
 import 'home/empty_view.dart';
 import 'home/name_field.dart';
 import 'home/page_grid.dart';
+import 'home/recent_list.dart';
 import 'home/result_view.dart';
 
 class PdfCombinerScreen extends StatefulWidget {
@@ -50,8 +52,25 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
   bool _creating = false;
   bool _isDragging = false;
 
+  final ScrollController _gridController = ScrollController();
+
+  /// Files that have arrived while a PDF was being created.
+  final List<String> _waiting = [];
+  final Map<String, String> _waitingNames = {};
+
+  @override
+  void initState() {
+    super.initState();
+    SharedFiles.listen(_receive);
+    _viewModel.loadRecents().catchError((Object e) {
+      debugPrint('Could not list the recent items: $e');
+    });
+  }
+
   @override
   void dispose() {
+    SharedFiles.cancel();
+    _gridController.dispose();
     _viewModel.dispose();
     super.dispose();
   }
@@ -85,8 +104,19 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     if (_viewModel.outputFiles.isNotEmpty) {
       return ResultView(
         outputs: _viewModel.outputFiles,
-        onBack: _viewModel.clearOutputs,
-        onRestart: _restart,
+        isImages: _viewModel.outputsAreImages,
+        // On web the file has no name of its own.
+        name: PlatformDetail.isWeb
+            ? _viewModel.outputName
+            : p.basenameWithoutExtension(_viewModel.outputFiles.first),
+        onBack: () async {
+          await _applyName();
+          _viewModel.clearOutputs();
+        },
+        onRestart: () async {
+          await _applyName();
+          _restart();
+        },
         onRename: _rename,
         onOpen: _openOutputFile,
         onSave: _saveOutputFile,
@@ -101,6 +131,13 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
         onPickGallery: _pickingFiles ? null : _pickImages,
         onPickFiles: onPickFiles,
         onScan: _pickingFiles ? null : _scan,
+        footer: _viewModel.recents.isEmpty
+            ? null
+            : RecentList(
+                recents: _viewModel.recents,
+                onOpen: _viewModel.openRecent,
+                onDelete: _deleteRecent,
+              ),
       );
     }
     return _files(context, onPickFiles);
@@ -146,6 +183,7 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
         ),
         Expanded(
           child: PageGrid(
+            controller: _gridController,
             files: _viewModel.files,
             onReorder: _viewModel.reorderFiles,
             onRemove: _removeFile,
@@ -280,20 +318,85 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     return paths == null ? [] : _viewModel.addFiles(paths);
   });
 
-  Future<void> _addDroppedFiles(List<DropItem> files) async {
-    _showSkippedFiles(await _viewModel.addFilesDragAndDrop(files));
+  Future<void> _addDroppedFiles(List<DropItem> files) => _receive(
+    files.map((file) => file.path).toList(),
+    names: {for (final file in files) file.path: file.name},
+  );
+
+  /// Adds files that come from outside and tells what has been done with them.
+  Future<void> _receive(
+    List<String> paths, {
+    Map<String, String> names = const {},
+  }) async {
+    if (_creating) {
+      _waiting.addAll(paths);
+      _waitingNames.addAll(names);
+      return;
+    }
+    final incoming = await _viewModel.addIncomingFiles(paths, names: names);
+    if (!mounted) return;
+    if (incoming.added.isEmpty) {
+      _showSkippedFiles(incoming.rejected, names);
+      return;
+    }
+    if (!incoming.startedNew) _revealLastFiles();
+    if (incoming.rejected.isNotEmpty) {
+      _showSkippedFiles(incoming.rejected, names);
+    } else if (incoming.previous.isNotEmpty) {
+      _announce(incoming, startedNew: incoming.startedNew);
+    }
   }
 
-  void _showSkippedFiles(List<String> paths) {
+  /// Says how many files have arrived, offering to do the opposite with them.
+  void _announce(IncomingFiles incoming, {required bool startedNew}) {
+    final l10n = AppLocalizations.of(context);
+    final count = incoming.added.length;
+    _showSnackbar(
+      startedNew
+          ? l10n.new_pdf_message(count)
+          : l10n.files_added_message(count),
+      action: SnackBarAction(
+        label: startedNew ? l10n.add_to_previous_button : l10n.new_pdf_button,
+        onPressed: () {
+          if (startedNew) {
+            _viewModel.addToPrevious(incoming);
+            _revealLastFiles();
+          } else {
+            _viewModel.startNewWith(incoming);
+          }
+          _announce(incoming, startedNew: !startedNew);
+        },
+      ),
+    );
+  }
+
+  /// Scrolls to the end of the grid once it shows the new files.
+  void _revealLastFiles() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_gridController.hasClients) return;
+      _gridController.animateTo(
+        _gridController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _showSkippedFiles(
+    List<String> paths, [
+    Map<String, String> knownNames = const {},
+  ]) {
     if (paths.isEmpty || !mounted) return;
-    final names = paths.map(p.basename).join(', ');
+    final names = paths
+        .map((path) => knownNames[path] ?? p.basename(path))
+        .join(', ');
     _showSnackbar(
       AppLocalizations.of(context).unsupported_files_message(names),
     );
   }
 
   void _removeFile(int index) {
-    final name = p.basename(_viewModel.selectedFiles[index]);
+    final name = _viewModel.files[index].name;
     final restore = _viewModel.removeFileAt(index);
     final l10n = AppLocalizations.of(context);
     _showSnackbar(
@@ -303,6 +406,34 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
   }
 
   void _restart() => _viewModel.restart();
+
+  Future<void> _deleteRecent(String path) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.delete_pdf_question(p.basename(path))),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.ink),
+            onPressed: () => Navigator.pop(context),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          FilledButton(
+            style: AppTheme.inkButton,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.delete_button),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await _viewModel.deleteRecent(path);
+    } catch (e) {
+      _showSnackbar(e.toString());
+    }
+  }
 
   Future<void> _create(Future<void> Function() create) async {
     // Let a name being typed lose the focus, so that it is applied.
@@ -315,23 +446,43 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     } catch (e) {
       _showSnackbar(e.toString());
     }
-    if (mounted) setState(() => _creating = false);
+    if (!mounted) return;
+    setState(() => _creating = false);
+    if (_waiting.isNotEmpty) {
+      final paths = List.of(_waiting);
+      final names = Map.of(_waitingNames);
+      _waiting.clear();
+      _waitingNames.clear();
+      await _receive(paths, names: names);
+    }
   }
 
   Future<void> _createPdf() => _create(_viewModel.createPDFFromDocuments);
 
   Future<void> _createImages() => _create(_viewModel.createImagesFromPDF);
 
-  Future<void> _rename(String name) async {
+  /// The renames asked for, one after another.
+  Future<void> _renaming = Future.value();
+
+  Future<void> _rename(String name) => _renaming = _renaming.then((_) async {
     try {
       await _viewModel.renameOutput(name);
     } catch (e) {
       _showSnackbar(e.toString());
     }
+  });
+
+  /// Applies a name that is still being typed, as touching a button does not
+  /// take the focus from the field.
+  Future<void> _applyName() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await Future<void>.delayed(Duration.zero);
+    await _renaming;
   }
 
   Future<void> _shareOutputs() async {
     final box = context.findRenderObject() as RenderBox?;
+    await _applyName();
     try {
       await SharePlus.instance.share(
         ShareParams(
@@ -348,11 +499,14 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
   }
 
   Future<void> _saveOutputFile(int index) async {
+    await _applyName();
     final filePath = _viewModel.outputFiles[index];
     try {
       final outputPath = await FilePicker.saveFile(
         fileName: PlatformDetail.isWeb
-            ? '${_viewModel.outputName}${filePath.endsWith('.png') ? '_$index.png' : '.pdf'}'
+            ? _viewModel.outputsAreImages
+                  ? '${_viewModel.outputName}_${index + 1}.png'
+                  : '${_viewModel.outputName}.pdf'
             : p.basename(filePath),
         bytes: await XFile(filePath).readAsBytes(),
       );
@@ -364,8 +518,10 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     }
   }
 
-  Future<void> _openOutputFile(int index) =>
-      _open(_viewModel.outputFiles[index]);
+  Future<void> _openOutputFile(int index) async {
+    await _applyName();
+    await _open(_viewModel.outputFiles[index]);
+  }
 
   Future<void> _open(String path) async {
     final result = await OpenFile.open(path);

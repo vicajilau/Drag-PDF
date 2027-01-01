@@ -96,6 +96,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo_button => 'Undo';
 
   @override
+  String files_added_message(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files added',
+      one: '1 file added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String new_pdf_message(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'New PDF with $count files',
+      one: 'New PDF with 1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get new_pdf_button => 'New PDF';
+
+  @override
+  String get add_to_previous_button => 'Add to previous';
+
+  @override
+  String get recent_title => 'Recent';
+
+  @override
+  String images_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images',
+      one: '1 image',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String delete_file_tooltip(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String delete_pdf_question(String name) {
+    return 'Delete $name? This cannot be undone.';
+  }
+
+  @override
+  String get delete_button => 'Delete';
+
+  @override
   String file_removed_message(Object path) {
     return 'File ($path) removed.';
   }

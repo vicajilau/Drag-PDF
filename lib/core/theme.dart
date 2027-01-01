@@ -67,6 +67,7 @@ class AppTheme {
         headlineLarge: heading.copyWith(fontSize: 36, height: 1.1),
         headlineMedium: heading.copyWith(fontSize: 30, height: 1.15),
         titleLarge: heading.copyWith(fontSize: 22),
+        titleMedium: heading.copyWith(fontSize: 18, letterSpacing: 0),
         bodyLarge: const TextStyle(fontSize: 16, color: AppColors.mist),
         bodyMedium: const TextStyle(fontSize: 14, color: AppColors.mist),
       ),
@@ -86,6 +87,16 @@ class AppTheme {
           minimumSize: const Size(48, 48),
           shape: pill,
           textStyle: buttonText,
+        ),
+      ),
+      // Dialogs are white, unlike the screens.
+      dialogTheme: const DialogThemeData(
+        backgroundColor: AppColors.paper,
+        contentTextStyle: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 16,
+          height: 1.4,
+          color: AppColors.ink,
         ),
       ),
       snackBarTheme: const SnackBarThemeData(

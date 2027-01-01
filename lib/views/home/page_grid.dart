@@ -21,7 +21,6 @@ Public License along with Drag-PDF. If not, see
 */
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 import 'package:platform_detail/platform_detail.dart';
 
 import '../../core/l10n/app_localizations.dart';
@@ -36,6 +35,7 @@ class PageGrid extends StatefulWidget {
   final void Function(int index) onRemove;
   final void Function(int index) onOpen;
   final VoidCallback? onAdd;
+  final ScrollController? controller;
 
   const PageGrid({
     super.key,
@@ -44,6 +44,7 @@ class PageGrid extends StatefulWidget {
     required this.onRemove,
     required this.onOpen,
     required this.onAdd,
+    this.controller,
   });
 
   @override
@@ -144,6 +145,7 @@ class _PageGridState extends State<PageGrid> {
 
   Widget _grid(BuildContext context) {
     return GridView.builder(
+      controller: widget.controller,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 200,
@@ -163,6 +165,7 @@ class _PageGridState extends State<PageGrid> {
     final tile = _PageTile(
       number: index + 1,
       path: file.path,
+      name: file.name,
       onOpen: () => widget.onOpen(index),
       onRemove: () => widget.onRemove(index),
     );
@@ -232,12 +235,14 @@ class _Slot {
 class _PageTile extends StatelessWidget {
   final int number;
   final String path;
+  final String name;
   final VoidCallback onOpen;
   final VoidCallback onRemove;
 
   const _PageTile({
     required this.number,
     required this.path,
+    required this.name,
     required this.onOpen,
     required this.onRemove,
   });
@@ -245,7 +250,6 @@ class _PageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final name = p.basename(path);
 
     return Column(
       children: [

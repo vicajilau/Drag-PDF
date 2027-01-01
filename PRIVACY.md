@@ -16,7 +16,7 @@ Your documents and images are processed on your device and are not uploaded anyw
 
 - **Document scanner on Android.** It is provided by Google Play services (ML Kit). Scanning happens on your device and your images are not sent to Google, but Google collects diagnostic and usage metrics, such as device model, app version and performance data. See [Google's ML Kit terms](https://developers.google.com/ml-kit/terms).
 - **Document scanner on iOS.** It is the scanner built into iOS and works on your device.
-- **Web version.** Your files are processed in your browser. To do so, the page downloads open-source libraries from public content delivery networks (cdnjs and unpkg), which receive the usual request data, such as your IP address. The website is hosted on GitHub Pages, which logs visitor IP addresses as described in the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **Web version.** Your files are processed in your browser. To do so, the page downloads open-source libraries from public content delivery networks (cdnjs, jsDelivr and unpkg), which receive the usual request data, such as your IP address. The website is hosted on GitHub Pages, which logs visitor IP addresses as described in the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 The stores you download the app from may collect their own data, under their own privacy policies.
 

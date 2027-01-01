@@ -97,6 +97,61 @@ class AppLocalizationsEs extends AppLocalizations {
   String get undo_button => 'Deshacer';
 
   @override
+  String files_added_message(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos añadidos',
+      one: '1 archivo añadido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String new_pdf_message(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PDF nuevo con $count archivos',
+      one: 'PDF nuevo con 1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get new_pdf_button => 'PDF nuevo';
+
+  @override
+  String get add_to_previous_button => 'Añadir al anterior';
+
+  @override
+  String get recent_title => 'Recientes';
+
+  @override
+  String images_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imágenes',
+      one: '1 imagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String delete_file_tooltip(String name) {
+    return 'Borrar $name';
+  }
+
+  @override
+  String delete_pdf_question(String name) {
+    return '¿Borrar $name? No se puede deshacer.';
+  }
+
+  @override
+  String get delete_button => 'Borrar';
+
+  @override
   String file_removed_message(Object path) {
     return 'Fichero ($path) eliminado.';
   }

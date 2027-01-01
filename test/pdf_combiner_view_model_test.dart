@@ -70,6 +70,28 @@ void main() {
       },
     );
 
+    test('incoming files join the ones being edited', () async {
+      await viewModel.addFiles(['a.pdf']);
+
+      final incoming = await viewModel.addIncomingFiles(['b.pdf']);
+
+      expect(viewModel.selectedFiles, ['a.pdf', 'b.pdf']);
+      viewModel.startNewWith(incoming);
+      expect(viewModel.selectedFiles, ['b.pdf']);
+      viewModel.addToPrevious(incoming);
+      expect(viewModel.selectedFiles, ['a.pdf', 'b.pdf']);
+    });
+
+    test('keeps the name of files whose path does not have one', () async {
+      await viewModel.addFiles(
+        ['blob:http://localhost/1234'],
+        names: {'blob:http://localhost/1234': 'invoice.pdf'},
+      );
+
+      expect(viewModel.files.single.name, 'invoice.pdf');
+      expect(viewModel.isNotSinglePdfLoaded(), isFalse);
+    });
+
     test('a removed file can be put back where it was', () async {
       await viewModel.addFiles(['a.pdf', 'b.pdf', 'c.pdf']);
 
