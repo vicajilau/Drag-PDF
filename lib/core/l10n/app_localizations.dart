@@ -299,6 +299,12 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete_button;
 
+  /// No description provided for @privacy_policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacy_policy;
+
   /// No description provided for @file_removed_message.
   ///
   /// In en, this message translates to:

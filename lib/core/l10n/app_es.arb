@@ -38,6 +38,7 @@
   "delete_pdf_question": "¿Borrar {name}? No se puede deshacer.",
   "@delete_pdf_question": {"placeholders": {"name": {"type": "String"}}},
   "delete_button": "Borrar",
+  "privacy_policy": "Política de privacidad",
   "file_removed_message": "Fichero ({path}) eliminado.",
   "failed_open_file": "Falló al abrir el fichero. Error: ({error}).",
   "success_save_file": "¡Fichero guardado con éxito!",

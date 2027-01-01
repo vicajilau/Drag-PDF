@@ -23,6 +23,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:platform_detail/platform_detail.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme.dart';
@@ -136,6 +137,11 @@ class EmptyView extends StatelessWidget {
                       const SizedBox(height: 32),
                       footer!,
                     ],
+                    const SizedBox(height: 16),
+                    TextButton(
+                      onPressed: () => launchUrl(_privacyPolicy(l10n)),
+                      child: Text(l10n.privacy_policy),
+                    ),
                   ],
                 ),
               ),
@@ -144,6 +150,12 @@ class EmptyView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Google Play requires it to be reachable from the app.
+  Uri _privacyPolicy(AppLocalizations l10n) {
+    final page = l10n.localeName == 'es' ? 'privacy-es' : 'privacy';
+    return Uri.parse('https://vicajilau.github.io/Drag-PDF/$page.html');
   }
 }
 
