@@ -239,6 +239,12 @@ abstract class AppLocalizations {
   /// **'Move later'**
   String get move_later;
 
+  /// No description provided for @undo_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo_button;
+
   /// No description provided for @file_removed_message.
   ///
   /// In en, this message translates to:

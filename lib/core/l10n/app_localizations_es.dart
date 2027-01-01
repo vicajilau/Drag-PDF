@@ -94,6 +94,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get move_later => 'Mover después';
 
   @override
+  String get undo_button => 'Deshacer';
+
+  @override
   String file_removed_message(Object path) {
     return 'Fichero ($path) eliminado.';
   }

@@ -224,9 +224,17 @@ class PdfCombinerViewModel extends ChangeNotifier {
   }
 
   /// Removes the selected files
-  void removeFileAt(int index) {
-    _files.removeAt(index);
+  ///
+  /// Returns a function that puts the file back where it was.
+  VoidCallback removeFileAt(int index) {
+    final file = _files.removeAt(index);
     notifyListeners();
+    return () {
+      if (_files.contains(file)) return;
+      _files.insert(index.clamp(0, _files.length), file);
+      _outputFiles.clear();
+      notifyListeners();
+    };
   }
 
   /// Reorder the selected files list

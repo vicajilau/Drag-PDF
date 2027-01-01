@@ -23,6 +23,7 @@
   "remove_file_tooltip": "Quitar {name}",
   "move_earlier": "Mover antes",
   "move_later": "Mover después",
+  "undo_button": "Deshacer",
   "file_removed_message": "Fichero ({path}) eliminado.",
   "failed_open_file": "Falló al abrir el fichero. Error: ({error}).",
   "success_save_file": "¡Fichero guardado con éxito!",

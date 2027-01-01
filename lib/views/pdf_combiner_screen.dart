@@ -294,8 +294,12 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
 
   void _removeFile(int index) {
     final name = p.basename(_viewModel.selectedFiles[index]);
-    _viewModel.removeFileAt(index);
-    _showSnackbar(AppLocalizations.of(context).file_removed_message(name));
+    final restore = _viewModel.removeFileAt(index);
+    final l10n = AppLocalizations.of(context);
+    _showSnackbar(
+      l10n.file_removed_message(name),
+      action: SnackBarAction(label: l10n.undo_button, onPressed: restore),
+    );
   }
 
   void _restart() => _viewModel.restart();
@@ -372,11 +376,18 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
     }
   }
 
-  void _showSnackbar(String message) {
+  void _showSnackbar(String message, {SnackBarAction? action}) {
     if (mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            action: action,
+            // A snack bar with an action stays forever by default.
+            persist: false,
+          ),
+        );
     }
   }
 }

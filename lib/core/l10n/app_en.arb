@@ -23,6 +23,7 @@
   "remove_file_tooltip": "Remove {name}",
   "move_earlier": "Move earlier",
   "move_later": "Move later",
+  "undo_button": "Undo",
   "file_removed_message": "File ({path}) removed.",
   "failed_open_file": "Failed to open file. Error: ({error}).",
   "success_save_file": "File saved successfully!",
