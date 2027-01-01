@@ -24,9 +24,7 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:pdf_combiner/models/merge_input.dart';
 import 'package:pdf_combiner/pdf_combiner.dart';
 import 'package:platform_detail/platform_detail.dart';
 
@@ -39,6 +37,9 @@ class PdfCombinerViewModel extends ChangeNotifier {
   final List<SelectedFile> _files = []; // Files to turn into a PDF
   final List<String> _outputFiles = []; // Path for the combined output file
   int _nextId = 0;
+  String _outputName = defaultOutputName;
+
+  static const defaultOutputName = 'Drag PDF';
 
   PdfCombinerViewModel({this._isSupported = isSupportedFile});
 
@@ -46,6 +47,38 @@ class PdfCombinerViewModel extends ChangeNotifier {
   List<String> get selectedFiles =>
       List.unmodifiable(_files.map((file) => file.path));
   List<String> get outputFiles => List.unmodifiable(_outputFiles);
+
+  /// Name, without extension, of the PDF that will be created.
+  String get outputName => _outputName;
+
+  set outputName(String name) {
+    final sanitized = sanitizeFileName(name) ?? defaultOutputName;
+    if (sanitized == _outputName) return;
+    _outputName = sanitized;
+    notifyListeners();
+  }
+
+  /// Renames the PDF that has just been created.
+  Future<void> renameOutput(String name) async {
+    final previous = _outputName;
+    outputName = name;
+    if (_outputName == previous ||
+        _outputFiles.length != 1 ||
+        PlatformDetail.isWeb) {
+      return;
+    }
+    final file = File(_outputFiles.first);
+    final path = availablePath(file.parent.path, _outputName, '.pdf');
+    await file.rename(path);
+    _outputFiles.first = path;
+    notifyListeners();
+  }
+
+  /// Forgets what has been created, keeping the selected files.
+  void clearOutputs() {
+    _outputFiles.clear();
+    notifyListeners();
+  }
 
   /// Allows the user to pick multiple image files and adds them to the selection.
   ///
@@ -98,6 +131,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
   void restart() {
     _files.clear();
     _outputFiles.clear();
+    _outputName = defaultOutputName;
     notifyListeners();
   }
 
@@ -147,7 +181,7 @@ class PdfCombinerViewModel extends ChangeNotifier {
   /// Create a PDF file from a list of images
   Future<List<String>> createImagesFromPDF() async {
     final outputDirPath = await _newImagesDirectory();
-    final results = await PdfCombiner.createImageFromPDF(
+    final results = await PdfCombiner.createImagesFromPDF(
       input: MergeInput.path(_files.first.path),
       outputDirPath: outputDirPath,
     );
@@ -161,8 +195,8 @@ class PdfCombinerViewModel extends ChangeNotifier {
   /// Path for a new PDF that does not overwrite the previous ones.
   Future<String> _newPdfPath() async {
     final directory = await _getOutputDirectory();
-    if (directory == null) return 'combined_output.pdf'; // Web
-    return availablePath(directory.path, 'combined_output', '.pdf');
+    if (directory == null) return '$_outputName.pdf'; // Web
+    return availablePath(directory.path, _outputName, '.pdf');
   }
 
   /// New folder for the images of a PDF, as their names are always the same.
@@ -186,24 +220,6 @@ class PdfCombinerViewModel extends ChangeNotifier {
       throw UnsupportedError(
         '_getOutputDirectory() in unsupported platform.',
       ); // Throw an error if the platform is unsupported
-    }
-  }
-
-  /// Copy the output file path to the clipboard
-  Future<void> copyOutputToClipboard(int index) async {
-    if (_outputFiles.isNotEmpty) {
-      await Clipboard.setData(
-        ClipboardData(text: _outputFiles[index]),
-      ); // Copy output path to clipboard
-    }
-  }
-
-  /// Copy the selected files' paths to the clipboard
-  Future<void> copySelectedFilesToClipboard(int index) async {
-    if (_files.isNotEmpty) {
-      await Clipboard.setData(
-        ClipboardData(text: _files[index].path),
-      ); // Copy selected files to clipboard
     }
   }
 

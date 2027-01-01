@@ -35,3 +35,16 @@ String availablePath(String directory, String name, [String extension = '']) {
 
 bool _exists(String path) =>
     FileSystemEntity.typeSync(path) != FileSystemEntityType.notFound;
+
+/// [name] without the characters that file systems reject and without a
+/// `.pdf` extension, or `null` if nothing is left.
+String? sanitizeFileName(String name) {
+  final clean = name
+      .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '')
+      .replaceFirst(RegExp(r'\.pdf\s*$', caseSensitive: false), '')
+      .replaceFirst(RegExp(r'^[.\s]+'), '')
+      .trim();
+  if (clean.isEmpty) return null;
+  // Most file systems limit names to 255 bytes.
+  return clean.length > 80 ? clean.substring(0, 80).trim() : clean;
+}

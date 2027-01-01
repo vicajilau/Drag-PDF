@@ -1,5 +1,5 @@
 /*
-Copyright 2022-2026 Victor Carreras
+Copyright 2022-2025 Victor Carreras
 
 This file is part of Drag-PDF.
 
@@ -19,22 +19,22 @@ You should have received a copy of the GNU Lesser General
 Public License along with Drag-PDF. If not, see
 <https://www.gnu.org/licenses/>.
 */
-import 'package:cross_file/cross_file.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:drag_pdf/views/widgets/expandable/action_button.dart';
-import 'package:drag_pdf/views/widgets/expandable/expandable_fab.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:platform_detail/platform_detail.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../core/l10n/app_localizations.dart';
+import '../core/theme.dart';
 import '../document_utils/scan_document.dart';
 import '../view_models/pdf_combiner_view_model.dart';
-import 'components/desktop/desktop_layout.dart';
-import 'components/loading.dart';
-import 'components/mobile/mobile_layout.dart';
+import 'home/empty_view.dart';
+import 'home/name_field.dart';
+import 'home/page_grid.dart';
+import 'home/result_view.dart';
 
 class PdfCombinerScreen extends StatefulWidget {
   const PdfCombinerScreen({super.key});
@@ -45,242 +45,240 @@ class PdfCombinerScreen extends StatefulWidget {
 
 class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
   final PdfCombinerViewModel _viewModel = PdfCombinerViewModel();
+  final ScanDocument _scanDocument = ScanDocument();
   bool _pickingFiles = false;
-  double _progress = 0.0;
+  bool _creating = false;
   bool _isDragging = false;
-  final GlobalKey<ExpandableFabState> _fabKey = GlobalKey<ExpandableFabState>();
-  final ScanDocument scanDocument = ScanDocument();
 
   @override
-  void initState() {
-    super.initState();
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
   }
-
-  void _handleTapOutside() {
-    _fabKey.currentState?.close();
-  }
-
-  bool isLoading() => _progress != 0.0 && _progress != 1.0;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDesktop =
-        !PlatformDetail.isMobile && MediaQuery.of(context).size.width > 800;
-
     return ListenableBuilder(
       listenable: _viewModel,
-      builder: (context, child) {
-        return GestureDetector(
-          onTap: _handleTapOutside,
-          behavior: HitTestBehavior.translucent,
-          child: Scaffold(
-            appBar: !PlatformDetail.isMobile || isDesktop
-                ? null
-                : AppBar(
-                    title: Text(AppLocalizations.of(context).titleAppBar),
-                    actions: [
-                      IconButton(
-                        onPressed:
-                            _viewModel.selectedFiles.isEmpty || _pickingFiles
-                            ? null
-                            : _restart,
-                        icon: const Icon(Icons.restart_alt),
-                        tooltip: AppLocalizations.of(context)
-                            .restart_app_tooltip,
-                      ),
-                    ],
-                  ),
-            body: SafeArea(
-              child: isLoading()
-                  ? const LoadingScreen()
-                  : DropTarget(
-                      onDragEntered: (details) =>
-                          setState(() => _isDragging = true),
-                      onDragExited: (details) =>
-                          setState(() => _isDragging = false),
-                      onDragDone: (details) {
-                        setState(() {
-                          _isDragging = false;
-                        });
-                        _addDroppedFiles(details.files);
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        color: _isDragging
-                            ? theme.primaryColor.withValues(alpha: 0.04)
-                            : Colors.transparent,
-                        child: isDesktop
-                            ? DesktopLayout(
-                                viewModel: _viewModel,
-                                isDragging: _isDragging,
-                                pickingFiles: _pickingFiles,
-                                onPickFiles: _pickAnyFiles,
-                                onRestart: _restart,
-                                onOpenInput: _openInputFile,
-                                onRemoveInput: (index) {
-                                  final fileName = p.basename(
-                                    _viewModel.selectedFiles[index],
-                                  );
-                                  _viewModel.removeFileAt(index);
-                                  _showSnackbarSafely(
-                                    AppLocalizations.of(context)
-                                        .file_removed_message(fileName),
-                                  );
-                                },
-                                onReorder: _onReorderFiles,
-                                onOpenOutput: _openOutputFile,
-                                onCopyOutput: _copyOutputToClipboard,
-                                onSaveOutput: _saveOutputFile,
-                                onCreatePdf: _createPdfFromMix,
-                                onCreateImages: _createImagesFromPDF,
-                              )
-                            : MobileLayout(
-                                viewModel: _viewModel,
-                                isDragging: _isDragging,
-                                pickingFiles: _pickingFiles,
-                                onPickGallery: _pickFiles,
-                                onPickFiles: _pickAnyFiles,
-                                onPickScanner: _scanDocument,
-                                onOpenInput: _openInputFile,
-                                onRemoveInput: (index) {
-                                  final fileName = p.basename(
-                                    _viewModel.selectedFiles[index],
-                                  );
-                                  _viewModel.removeFileAt(index);
-                                  _showSnackbarSafely(
-                                    AppLocalizations.of(context)
-                                        .file_removed_message(fileName),
-                                  );
-                                },
-                                onReorder: _onReorderFiles,
-                                onOpenOutput: _openOutputFile,
-                                onCopyOutput: _copyOutputToClipboard,
-                                onSaveOutput: _saveOutputFile,
-                              ),
-                      ),
-                    ),
-            ),
-            bottomNavigationBar:
-                !isDesktop && _viewModel.selectedFiles.isNotEmpty
-                ? getBottomBarOptions()
-                : null,
-            floatingActionButton:
-                !PlatformDetail.isMobile || isDesktop || _viewModel.isEmpty()
-                ? null
-                : getFloatButton(),
+      builder: (context, _) => Scaffold(
+        body: SafeArea(
+          // The result panel reaches the bottom edge.
+          bottom: _viewModel.outputFiles.isEmpty,
+          child: DropTarget(
+            onDragEntered: (_) => setState(() => _isDragging = true),
+            onDragExited: (_) => setState(() => _isDragging = false),
+            onDragDone: (details) {
+              setState(() => _isDragging = false);
+              _addDroppedFiles(details.files);
+            },
+            child: _body(context),
           ),
-        );
-      },
-    );
-  }
-
-  Widget? getFloatButton() {
-    if (_viewModel.outputFiles.isNotEmpty) {
-      return null;
-    }
-    if (PlatformDetail.isMobile) {
-      return ExpandableFab(
-        key: _fabKey,
-        distance: 100,
-        children: [
-          Tooltip(
-            message: AppLocalizations.of(context).select_from_gallery_button,
-            child: ActionButton(
-              onPressed: () async => {
-                _fabKey.currentState?.close(),
-                _pickFiles(),
-              },
-              icon: const Icon(Icons.image),
-            ),
-          ),
-          Tooltip(
-            message: AppLocalizations.of(context).select_from_device_button,
-            child: ActionButton(
-              onPressed: () {
-                _fabKey.currentState?.close();
-                _pickAnyFiles();
-              },
-              icon: const Icon(Icons.insert_drive_file),
-            ),
-          ),
-          Tooltip(
-            message: AppLocalizations.of(context).select_from_scanner_button,
-            child: ActionButton(
-              onPressed: () async => {
-                _fabKey.currentState?.close(),
-                _scanDocument(),
-              },
-              icon: const Icon(Icons.document_scanner),
-            ),
-          ),
-        ],
-      );
-    } else {
-      return FloatingActionButton(
-        onPressed: () => _pickingFiles ? null : _pickAnyFiles(),
-        tooltip: AppLocalizations.of(context).add_new_files_tooltip,
-        child: const Icon(Icons.add),
-      );
-    }
-  }
-
-  Widget getBottomBarOptions() {
-    final isNotSinglePdf = _viewModel.isNotSinglePdfLoaded();
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Expanded(
-            child: isNotSinglePdf
-                ? ElevatedButton.icon(
-                    onPressed: _createPdfFromMix,
-                    icon: const Icon(Icons.picture_as_pdf_rounded),
-                    label: Text(AppLocalizations.of(context).create_pdf_button),
-                  )
-                : OutlinedButton.icon(
-                    onPressed: _createImagesFromPDF,
-                    icon: const Icon(Icons.image_outlined),
-                    label: Text(
-                      AppLocalizations.of(context)
-                          .create_images_from_pdf_button,
-                    ),
-                  ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Future<void> _pickFiles() async {
-    setState(() {
-      _pickingFiles = true;
-    });
-    _showSkippedFiles(await _viewModel.pickImages());
-    setState(() {
-      _pickingFiles = false;
-    });
-  }
-
-  Future<void> _pickAnyFiles() async {
-    setState(() {
-      _pickingFiles = true;
-    });
-    final result = await FilePicker.pickFiles(type: FileType.any);
-    _showSkippedFiles(await _viewModel.prepareFiles(result));
-    setState(() {
-      _pickingFiles = false;
-    });
-  }
-
-  Future<void> _scanDocument() async {
-    final paths = await scanDocument.scanDocumentCamera();
-    if (paths != null) {
-      _showSkippedFiles(await _viewModel.addFiles(paths));
+  Widget _body(BuildContext context) {
+    if (_creating) {
+      return const Center(child: CircularProgressIndicator());
     }
+    if (_viewModel.outputFiles.isNotEmpty) {
+      return ResultView(
+        outputs: _viewModel.outputFiles,
+        onBack: _viewModel.clearOutputs,
+        onRestart: _restart,
+        onRename: _rename,
+        onOpen: _openOutputFile,
+        onSave: _saveOutputFile,
+        // Linux cannot share files.
+        onShare: PlatformDetail.isLinux ? null : _shareOutputs,
+      );
+    }
+    final onPickFiles = _pickingFiles ? null : _pickAnyFiles;
+    if (_viewModel.isEmpty()) {
+      return EmptyView(
+        isDragging: _isDragging,
+        onPickGallery: _pickingFiles ? null : _pickImages,
+        onPickFiles: onPickFiles,
+        onScan: _pickingFiles ? null : _scan,
+      );
+    }
+    return _files(context, onPickFiles);
   }
+
+  Widget _files(BuildContext context, VoidCallback? onPickFiles) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isWide = MediaQuery.sizeOf(context).width >= 700;
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 12, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      l10n.order_title,
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                    Text(
+                      PlatformDetail.isMobile
+                          ? l10n.order_hint
+                          : l10n.order_hint_desktop,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: _restart,
+                tooltip: l10n.restart_app_tooltip,
+                color: Colors.white,
+                icon: const Icon(Icons.restart_alt),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: PageGrid(
+            files: _viewModel.files,
+            onReorder: _viewModel.reorderFiles,
+            onRemove: _removeFile,
+            onOpen: (index) => _open(_viewModel.selectedFiles[index]),
+            onAdd: _pickingFiles ? null : _showAddOptions,
+          ),
+        ),
+        isWide ? _wideBar(context) : _bottomBar(context),
+      ],
+    );
+  }
+
+  Widget _createButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FilledButton(
+      onPressed: _createPdf,
+      child: Text(l10n.create_pdf_button(_viewModel.selectedFiles.length)),
+    );
+  }
+
+  Widget? _imagesButton(BuildContext context) {
+    if (_viewModel.isNotSinglePdfLoaded()) return null;
+    return TextButton.icon(
+      onPressed: _createImages,
+      icon: const Icon(Icons.image_outlined),
+      label: Text(AppLocalizations.of(context).create_images_from_pdf_button),
+    );
+  }
+
+  Widget _bottomBar(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [_createButton(context), ?_imagesButton(context)],
+    ),
+  );
+
+  Widget _wideBar(BuildContext context) => Container(
+    margin: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: AppColors.paper,
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: Row(
+      spacing: 16,
+      children: [
+        Expanded(
+          child: NameField(
+            key: ValueKey(_viewModel.outputName),
+            name: _viewModel.outputName,
+            onSubmitted: (name) => _viewModel.outputName = name,
+          ),
+        ),
+        if (!_viewModel.isNotSinglePdfLoaded())
+          FilledButton.icon(
+            style: AppTheme.washButton,
+            onPressed: _createImages,
+            icon: const Icon(Icons.image_outlined),
+            label: Text(
+              AppLocalizations.of(context).create_images_from_pdf_button,
+            ),
+          ),
+        Theme(
+          data: Theme.of(context).copyWith(
+            filledButtonTheme: FilledButtonThemeData(
+              style: AppTheme.inkButton.merge(
+                FilledButtonTheme.of(context).style,
+              ),
+            ),
+          ),
+          child: Builder(builder: _createButton),
+        ),
+      ],
+    ),
+  );
+
+  /// Ways of adding more files once there are some.
+  Future<void> _showAddOptions() async {
+    if (!PlatformDetail.isMobile) return _pickAnyFiles();
+
+    final l10n = AppLocalizations.of(context);
+    final pick = await showModalBottomSheet<Future<void> Function()>(
+      context: context,
+      backgroundColor: AppColors.paper,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (icon, label, action) in [
+              (Icons.document_scanner_outlined, l10n.scan_button, _scan),
+              (Icons.image_outlined, l10n.photos_button, _pickImages),
+              (Icons.folder_outlined, l10n.files_button, _pickAnyFiles),
+            ])
+              ListTile(
+                leading: Icon(icon, color: AppColors.cobalt),
+                title: Text(
+                  label,
+                  style: const TextStyle(color: AppColors.ink),
+                ),
+                onTap: () => Navigator.pop(context, action),
+              ),
+          ],
+        ),
+      ),
+    );
+    await pick?.call();
+  }
+
+  /// Runs [pick] while the buttons that add files are disabled.
+  Future<void> _add(Future<List<String>> Function() pick) async {
+    setState(() => _pickingFiles = true);
+    try {
+      _showSkippedFiles(await pick());
+    } catch (e) {
+      _showSnackbar(e.toString());
+    }
+    if (mounted) setState(() => _pickingFiles = false);
+  }
+
+  Future<void> _pickImages() => _add(_viewModel.pickImages);
+
+  Future<void> _pickAnyFiles() => _add(
+    () async =>
+        _viewModel.prepareFiles(await FilePicker.pickFiles(type: FileType.any)),
+  );
+
+  Future<void> _scan() => _add(() async {
+    final paths = await _scanDocument.scanDocumentCamera();
+    return paths == null ? [] : _viewModel.addFiles(paths);
+  });
 
   Future<void> _addDroppedFiles(List<DropItem> files) async {
     _showSkippedFiles(await _viewModel.addFilesDragAndDrop(files));
@@ -289,130 +287,96 @@ class _PdfCombinerScreenState extends State<PdfCombinerScreen> {
   void _showSkippedFiles(List<String> paths) {
     if (paths.isEmpty || !mounted) return;
     final names = paths.map(p.basename).join(', ');
-    _showSnackbarSafely(
+    _showSnackbar(
       AppLocalizations.of(context).unsupported_files_message(names),
     );
   }
 
-  Future<void> _saveOutputFile(int index) async {
-    if (index < _viewModel.outputFiles.length) {
-      final filePath = _viewModel.outputFiles[index];
-      final fileName = p.basename(filePath);
-
-      try {
-        final file = XFile(filePath);
-        final bytes = await file.readAsBytes();
-
-        final outputPath = await FilePicker.saveFile(
-          fileName: fileName,
-          bytes: bytes,
-        );
-
-        if (outputPath != null && mounted) {
-          _showSnackbarSafely(AppLocalizations.of(context).success_save_file);
-        }
-      } catch (e) {
-        _showSnackbarSafely(e.toString());
-      }
-    }
+  void _removeFile(int index) {
+    final name = p.basename(_viewModel.selectedFiles[index]);
+    _viewModel.removeFileAt(index);
+    _showSnackbar(AppLocalizations.of(context).file_removed_message(name));
   }
 
-  void _restart() {
-    _viewModel.restart();
-    setState(() {
-      _progress = 0.0;
-      _pickingFiles = false;
-      _isDragging = false;
-    });
-    _showSnackbarSafely(AppLocalizations.of(context).snackbar_app_restart);
-  }
+  void _restart() => _viewModel.restart();
 
-  Future<void> _createPdfFromMix() async {
-    setState(() {
-      _progress = 0.5;
-    });
-    try {
-      final outputPath = await _viewModel.createPDFFromDocuments();
-      setState(() {
-        _progress = 1.0;
-      });
-      if (mounted) {
-        final message = AppLocalizations.of(context)
-            .success_snackbar_single_file(outputPath);
-        _showSnackbarSafely(message);
-      }
-    } catch (e) {
-      setState(() {
-        _progress = 0.0;
-      });
-      _showSnackbarSafely(e.toString());
-    }
-  }
-
-  Future<void> _createImagesFromPDF() async {
-    setState(() {
-      _progress = 0.5;
-    });
-    try {
-      final outputPaths = await _viewModel.createImagesFromPDF();
-      setState(() {
-        _progress = 1.0;
-      });
-      if (mounted) {
-        String message = AppLocalizations.of(context)
-            .success_snackbar_single_file(outputPaths.first);
-        if (outputPaths.length > 1) {
-          message = AppLocalizations.of(context)
-              .success_snackbar_multiple_files(outputPaths.length);
-        }
-        _showSnackbarSafely(message);
-      }
-    } catch (e) {
-      setState(() {
-        _progress = 0.0;
-      });
-      _showSnackbarSafely(e.toString());
-    }
-  }
-
-  Future<void> _copyOutputToClipboard(int index) async {
-    await _viewModel.copyOutputToClipboard(index);
+  Future<void> _create(Future<void> Function() create) async {
+    // Let a name being typed lose the focus, so that it is applied.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await Future<void>.delayed(Duration.zero);
     if (!mounted) return;
-    _showSnackbarSafely(
-      AppLocalizations.of(context).snackbar_copy_output_to_clipboard,
-    );
+    setState(() => _creating = true);
+    try {
+      await create();
+    } catch (e) {
+      _showSnackbar(e.toString());
+    }
+    if (mounted) setState(() => _creating = false);
   }
 
-  Future<void> _openOutputFile(int index) async {
-    if (index < _viewModel.outputFiles.length) {
-      final result = await OpenFile.open(_viewModel.outputFiles[index]);
-      if (mounted && result.type != ResultType.done) {
-        _showSnackbarSafely(
-          AppLocalizations.of(context).failed_open_file(result.message),
-        );
-      }
+  Future<void> _createPdf() => _create(_viewModel.createPDFFromDocuments);
+
+  Future<void> _createImages() => _create(_viewModel.createImagesFromPDF);
+
+  Future<void> _rename(String name) async {
+    try {
+      await _viewModel.renameOutput(name);
+    } catch (e) {
+      _showSnackbar(e.toString());
     }
   }
 
-  Future<void> _openInputFile(int index) async {
-    if (index < _viewModel.selectedFiles.length) {
-      final result = await OpenFile.open(_viewModel.selectedFiles[index]);
-      if (mounted && result.type != ResultType.done) {
-        _showSnackbarSafely(
-          AppLocalizations.of(context).failed_open_file(result.message),
-        );
-      }
+  Future<void> _shareOutputs() async {
+    final box = context.findRenderObject() as RenderBox?;
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: _viewModel.outputFiles.map(XFile.new).toList(),
+          // Required on iPad.
+          sharePositionOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } catch (e) {
+      _showSnackbar(e.toString());
     }
   }
 
-  void _onReorderFiles(int oldIndex, int newIndex) {
-    _viewModel.reorderFiles(oldIndex, newIndex);
+  Future<void> _saveOutputFile(int index) async {
+    final filePath = _viewModel.outputFiles[index];
+    try {
+      final outputPath = await FilePicker.saveFile(
+        fileName: PlatformDetail.isWeb
+            ? '${_viewModel.outputName}${filePath.endsWith('.png') ? '_$index.png' : '.pdf'}'
+            : p.basename(filePath),
+        bytes: await XFile(filePath).readAsBytes(),
+      );
+      if (outputPath != null && mounted) {
+        _showSnackbar(AppLocalizations.of(context).success_save_file);
+      }
+    } catch (e) {
+      _showSnackbar(e.toString());
+    }
   }
 
-  void _showSnackbarSafely(String message) {
+  Future<void> _openOutputFile(int index) =>
+      _open(_viewModel.outputFiles[index]);
+
+  Future<void> _open(String path) async {
+    final result = await OpenFile.open(path);
+    if (mounted && result.type != ResultType.done) {
+      _showSnackbar(
+        AppLocalizations.of(context).failed_open_file(result.message),
+      );
+    }
+  }
+
+  void _showSnackbar(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
     }
   }
 }
