@@ -47,11 +47,12 @@ jobs:
         with:
           name: android-release-artifacts
           path: build/app/outputs/bundle/release/app-release.aab
-      - name: Release Build to internal track
+      - name: Release Build to production
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.ANDROID_PLAYSTORE_ACCOUNT_KEY }}
           packageName: es.victorcarreras.drag_pdf
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: production
+          whatsNewDirectory: distribution/whatsnew
           status: completed
